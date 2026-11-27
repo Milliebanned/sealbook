@@ -142,7 +142,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
       const issuer = await loadAccount(opt.issuer ?? "issuer");
       for (const a of [operator, issuer]) await ensurePqcKey(a);
 
-      await openWindow(operator, { txs: 1, blocks: 200 });
+      await openWindow(operator, { txs: 1, gas: 5_000_000n, blocks: 200 });
       const house = await deploy(operator, "SealbookHouse");
       d.house = house.address;
       d.houseQor = toQorAddress(house.address);
@@ -152,11 +152,11 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
       const supply = BigInt(opt.supply ?? "1000");
       const face = BigInt(opt.face ?? "100") * QOR;
       const maturity = BigInt(Math.floor(Date.now() / 1000) + 365 * 24 * 3600);
-      await openWindow(issuer, { txs: 1, blocks: 200 });
+      await openWindow(issuer, { txs: 1, gas: 5_000_000n, blocks: 200 });
       const bond = await deploy(issuer, "QBond", ["Sealbook Demo Bond 2027", "SBD27", supply, face, maturity, [house.address]]);
       d.bond = bond.address;
       record(d, "deploy QBond", bond.hash);
-      await openWindow(issuer, { txs: 1, blocks: 200, targets: [bond.address] });
+      await openWindow(issuer, { txs: 1, gas: 200_000n, blocks: 200, targets: [bond.address] });
       const approve = await write(issuer, "QBond", bond.address, "approve", [house.address, 2n ** 256n - 1n], 200_000n);
       record(d, "issuer approves SealbookHouse", approve);
       console.log(`QBond ${bond.address}: ${supply} bonds of ${fmtQor(face)} face value, held only by post-quantum accounts`);
@@ -173,7 +173,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
       d.escrow = escrow;
       record(d, "instantiate sealbook-escrow (no admin)", tx.hash);
       console.log(`sealbook-escrow ${escrow}, controlled only by SealbookHouse ${houseQor}`);
-      await openWindow(operator, { txs: 1, blocks: 200, targets: [need(d, "house", "")] });
+      await openWindow(operator, { txs: 1, gas: 300_000n, blocks: 200, targets: [need(d, "house", "")] });
       const bind = await write(operator, "SealbookHouse", d.house as Hex, "bindNativeEscrow", [escrow], 300_000n);
       record(d, "bind escrow on SealbookHouse (one-time)", bind);
       console.log("Bound. Next: the allowlist proposal, so the bridge may call the escrow.");
@@ -194,7 +194,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
     const supply = BigInt(arg([opt.supply], 0, "auction create --supply <n> --min <uqor>"));
     const min = BigInt(arg([opt.min], 0, "auction create --supply <n> --min <uqor>"));
     // The window admits only calls to SealbookHouse and the bridge.
-    await openWindow(issuer, { txs: 1, blocks: 200, targets: [house, BRIDGE] });
+    await openWindow(issuer, { txs: 1, gas: 2_000_000n, blocks: 200, targets: [house, BRIDGE] });
     const hash = await write(issuer, "SealbookHouse", house, "createAuction", [d.bond, supply, min, close, deadline, issuer.unified.cosmos], 2_000_000n);
     const id = await read<bigint>("SealbookHouse", house, "auctionCount");
     record(d, `create auction ${id} (EVM + Native in one tx)`, hash);
@@ -272,7 +272,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
       return { bidId: BigInt(b.id), opened: !!o, price: o?.price ?? 0n, qty: o?.qty ?? 0n, salt: (`0x${o?.salt ?? "0".repeat(64)}`) as Hex };
     });
 
-    await openWindow(caller, { txs: 1, blocks: 200, targets: [house, BRIDGE] });
+    await openWindow(caller, { txs: 1, gas: 12_000_000n, blocks: 200, targets: [house, BRIDGE] });
     const hash = await write(caller, "SealbookHouse", house, "finalize", [BigInt(auctionId), openings], 12_000_000n);
     record(d, `settle auction ${auctionId} (both lanes, one tx)`, hash);
     const a = await read<any>("SealbookHouse", house, "auctions", [BigInt(auctionId)]);

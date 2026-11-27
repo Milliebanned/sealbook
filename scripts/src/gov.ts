@@ -79,7 +79,7 @@ export async function proposeStore(acc: Account, expedited: boolean): Promise<Tx
     summary,
     expedited,
   );
-  return sendNative(acc, [msg], { gas: Math.ceil(gzipSync(bytes).length * 160) + 2_000_000 });
+  return sendNative(acc, [msg], { gas: Math.ceil(gzipSync(bytes, { level: 9 }).length * 1.34 * 150) + 3_000_000 });
 }
 
 /**

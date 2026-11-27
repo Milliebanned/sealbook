@@ -47,8 +47,15 @@ export async function ensurePqcKey(acc: Account): Promise<TxResult | "already"> 
  * With `targets` the window admits only calls to those contracts (and refuses
  * contract creation); without, it is a short window for deployments.
  */
-export async function openWindow(acc: Account, opts: { txs: number; blocks?: number; targets?: string[]; value?: bigint }): Promise<TxResult> {
-  const perTx = evmWindowCost({ gas: 6_000_000n, maxFeePerGas: 250_000_000_000n });
+/** Fee cap the window budgets for. The base fee was ~255 gwei on 27 Nov; keep headroom. */
+const WINDOW_FEE_CAP = 600_000_000_000n;
+
+export async function openWindow(
+  acc: Account,
+  opts: { txs: number; gas?: bigint; blocks?: number; targets?: string[]; value?: bigint },
+): Promise<TxResult> {
+  // The window counts value plus gas limit x fee cap of every admitted tx.
+  const perTx = evmWindowCost({ gas: opts.gas ?? 6_000_000n, maxFeePerGas: WINDOW_FEE_CAP });
   const msg = openEvmWindowMsg({
     sender: acc.unified.cosmos,
     blocks: BigInt(opts.blocks ?? 300),
@@ -68,7 +75,7 @@ export async function windowStatus(acc: Account) {
 
 export async function deploy(acc: Account, contract: string, args: unknown[] = []): Promise<{ address: Hex; hash: Hex }> {
   const { abi, bytecode } = artifact(contract);
-  const hash = await walletFor(acc).deployContract({ abi, bytecode, args, gas: 6_000_000n });
+  const hash = await walletFor(acc).deployContract({ abi, bytecode, args, gas: 5_000_000n });
   const r = await publicClient.waitForTransactionReceipt({ hash });
   if (r.status !== "success" || !r.contractAddress) throw new Error(`deploying ${contract} failed: ${hash}`);
   return { address: r.contractAddress, hash };
