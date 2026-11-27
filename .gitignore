@@ -1,0 +1,9 @@
+native/target/
+native/artifacts/
+evm/out/
+evm/cache/
+evm/broadcast/
+node_modules/
+.env
+*.secret.json
+.DS_Store
