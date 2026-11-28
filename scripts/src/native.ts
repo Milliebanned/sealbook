@@ -1,6 +1,6 @@
 import { StargateClient } from "@cosmjs/stargate";
 import type { EncodeObject } from "@cosmjs/proto-signing";
-import { EthNativeSigner } from "@qorechain/sdk";
+import { EthNativeSigner, qorechainRegistry } from "@qorechain/sdk";
 import { MsgExecuteContract, MsgInstantiateContract } from "cosmjs-types/cosmwasm/wasm/v1/tx";
 import type { Account } from "./accounts.js";
 import { NET } from "./config.js";
@@ -56,7 +56,7 @@ export async function sendNative(
   const gas = opts.gas ?? 1_000_000;
   // Above the 0.1 uqor/gas floor, with room for the large hybrid signature.
   const fee = { amount: [{ denom: NET.denom, amount: String(Math.ceil(gas * 0.15)) }], gas: String(gas) };
-  const signer = new EthNativeSigner(acc.unified, { signMode: opts.mode ?? "hybrid", rest: NET.rest });
+  const signer = new EthNativeSigner(acc.unified, { signMode: opts.mode ?? "hybrid", rest: NET.rest, registry });
   const transport = await StargateClient.connect(NET.rpc);
   try {
     const res = await signer.signAndBroadcast(transport, {
@@ -73,6 +73,12 @@ export async function sendNative(
     transport.disconnect();
   }
 }
+
+/** The SDK registry plus the CosmWasm messages Sealbook sends. */
+const registry = qorechainRegistry([
+  ["/cosmwasm.wasm.v1.MsgExecuteContract", MsgExecuteContract],
+  ["/cosmwasm.wasm.v1.MsgInstantiateContract", MsgInstantiateContract],
+]);
 
 const utf8 = (o: unknown) => new TextEncoder().encode(JSON.stringify(o));
 
