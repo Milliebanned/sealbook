@@ -125,11 +125,11 @@
 .story-text { position: absolute; bottom: 9vh; max-width: 500px; z-index: 2; will-change: opacity, transform; }
 .story-text.left { left: max(24px, 7vw); }
 .story-text.right { right: max(24px, 7vw); text-align: right; }
-.story-n { font: 600 13px ui-monospace, Menlo, monospace; color: var(--mint); }
-.story-text h2 { color: #fff; text-shadow: 0 2px 30px rgba(0, 40, 40, 0.45); font-size: clamp(28px, 3.7vw, 50px); font-weight: 700; letter-spacing: -0.06em; line-height: 1.02; margin: 10px 0 14px; }
-.story-text p { font-size: 16px; line-height: 1.5; color: rgba(235, 255, 250, 0.86); margin: 0; text-shadow: 0 1px 16px rgba(0, 40, 40, 0.5); }
+.story-n { font: 600 13px ui-monospace, Menlo, monospace; color: var(--teal-deep); }
+.story-text h2 { color: var(--ink); font-size: clamp(28px, 3.7vw, 50px); font-weight: 700; letter-spacing: -0.06em; line-height: 1.02; margin: 10px 0 14px; }
+.story-text p { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin: 0; }
 .story-end { position: absolute; left: 0; right: 0; bottom: 10vh; text-align: center; z-index: 2; }
-.story-end h2 { color: #fff; text-shadow: 0 2px 40px rgba(0, 40, 40, 0.5); font-size: clamp(36px, 5.6vw, 76px); font-weight: 700; letter-spacing: -0.065em; line-height: 1; margin: 0 0 26px; }
+.story-end h2 { color: var(--ink); font-size: clamp(36px, 5.6vw, 76px); font-weight: 700; letter-spacing: -0.065em; line-height: 1; margin: 0 0 26px; }
 .story-progress { position: absolute; left: 50%; bottom: 32px; width: 140px; transform: translateX(-50%); height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; z-index: 2; }
 .story-progress i { display: block; height: 100%; background: var(--teal); transform-origin: left; }
 .no-webgl { background: radial-gradient(40% 40% at 50% 45%, #e6f6f3, transparent); }
@@ -139,8 +139,4 @@
 }
 .story-pinned .landing .story, .landing.story-pinned .story { height: 100vh; }
 .story-pinned .hero, .story-pinned .l-foot { display: none; }
-.story-end .accent { color: var(--mint); }
-.story-end .pill-btn.dark { background: #fff; color: var(--ink); }
-.story-progress { background: rgba(255, 255, 255, 0.25); }
-.story-progress i { background: var(--mint); }
 .story-sticky { background: #fff; }

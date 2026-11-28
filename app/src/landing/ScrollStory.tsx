@@ -75,29 +75,11 @@ varying vec2 vUv;
 uniform float uTime;
 uniform float uAspect;
 uniform float uIntensity;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p){
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1,0)), u.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), u.x), u.y);
-}
-float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; } return v; }
+// A quiet studio: white in the middle, the palest mint-grey toward the edges.
 void main(){
-  vec2 p = vUv * vec2(uAspect, 1.0);
-  float t = uTime * 0.05;
-  vec2 q = vec2(fbm(p * 1.4 + t), fbm(p * 1.4 - t + 4.3));
-  vec2 w = vec2(fbm(p * 1.7 + 3.0 * q + vec2(1.7, 9.2) + t * 1.3), fbm(p * 1.7 + 3.0 * q + vec2(8.3, 2.8) - t));
-  float f = fbm(p * 1.2 + 3.4 * w);
-  vec3 deep = vec3(0.02, 0.17, 0.18);
-  vec3 teal = vec3(0.10, 0.45, 0.45);
-  vec3 cyan = vec3(0.0, 0.76, 0.86);
-  vec3 mint = vec3(0.62, 1.0, 0.86);
-  vec3 col = mix(deep, teal, smoothstep(0.2, 0.55, f));
-  col = mix(col, cyan, smoothstep(0.5, 0.78, f + 0.15 * w.x));
-  col = mix(col, mint, smoothstep(0.72, 0.95, f + 0.25 * w.y) * 0.85);
-  // a soft vignette keeps the middle bright for the objects
-  float v = smoothstep(1.25, 0.25, distance(vUv, vec2(0.5, 0.55)));
-  col *= mix(0.55, 1.08, v);
+  vec2 d = (vUv - vec2(0.5, 0.56)) * vec2(uAspect, 1.0);
+  float r = length(d);
+  vec3 col = mix(vec3(1.0), vec3(0.925, 0.958, 0.953), smoothstep(0.25, 1.15, r));
   gl_FragColor = vec4(mix(vec3(1.0), col, uIntensity), 1.0);
 }`;
 
@@ -128,7 +110,7 @@ function softShadow(size: number) {
   c.width = c.height = 128;
   const g = c.getContext("2d")!;
   const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  grad.addColorStop(0, "rgba(0,30,30,0.55)");
+  grad.addColorStop(0, "rgba(10,40,38,0.42)");
   grad.addColorStop(1, "rgba(0,30,30,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
@@ -158,7 +140,7 @@ export function ScrollStory() {
     }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
 
@@ -197,7 +179,6 @@ export function ScrollStory() {
     // ---------------------------------------------------------- materials
     const chrome = new THREE.MeshPhysicalMaterial({ color: 0xf4fbfa, metalness: 1, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.9, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 700] });
     const paper = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.18 });
-    const paperIn = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.1, side: THREE.DoubleSide });
     const qor = new THREE.MeshPhysicalMaterial({ color: 0xa8fff0, metalness: 1, roughness: 0.12, clearcoat: 1, emissive: 0x1a6f66, emissiveIntensity: 0.35 });
     const bondMat = new THREE.MeshPhysicalMaterial({ color: 0xc9c0ff, metalness: 0.7, roughness: 0.15, clearcoat: 1, emissive: 0x3b2fb0, emissiveIntensity: 0.35 });
     const brass = new THREE.MeshPhysicalMaterial({ color: 0xc19a5b, metalness: 1, roughness: 0.32 });
@@ -207,7 +188,7 @@ export function ScrollStory() {
     // ---------------------------------------------------------- the bid card and its envelope
     const card = new THREE.Mesh(
       new THREE.BoxGeometry(2.2, 1.38, 0.015),
-      [paper, paper, paper, paper, new THREE.MeshStandardMaterial({ roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.12, map: textTexture([
+      [paper, paper, paper, paper, new THREE.MeshBasicMaterial({ map: textTexture([
         { text: "SEALED BID", size: 38, weight: 700, color: "#46a39a", y: 110 },
         { text: "Sealbook Demo Bond 2027", size: 44, weight: 500, color: "#555", y: 200 },
         { text: "1.25 QOR", size: 150, weight: 700, y: 400 },
@@ -216,15 +197,17 @@ export function ScrollStory() {
       ]) }), paper],
     );
     const envelope = new THREE.Group();
-    const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.52, 0.03), paperIn);
-    const front = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.95, 0.03), paper);
+    const satin = new THREE.MeshPhysicalMaterial({ color: 0x07090a, roughness: 0.38, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.25, sheen: 0.55, sheenRoughness: 0.3, sheenColor: new THREE.Color(0x2fbfad) });
+    const satinIn = new THREE.MeshPhysicalMaterial({ color: 0x111416, roughness: 0.6, sheen: 0.4, sheenColor: new THREE.Color(0x2fbfad), side: THREE.DoubleSide });
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.52, 0.03), satinIn);
+    const front = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.95, 0.03), satin);
     front.position.set(0, -0.285, 0.035);
     const flapShape = new THREE.Shape();
     flapShape.moveTo(-1.2, 0);
     flapShape.lineTo(1.2, 0);
     flapShape.lineTo(0, -0.92);
     flapShape.lineTo(-1.2, 0);
-    const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape, { depth: 0.02, bevelEnabled: false }), paper);
+    const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape, { depth: 0.02, bevelEnabled: false }), satin);
     const hinge = new THREE.Group();
     hinge.position.set(0, 0.76, 0.05);
     hinge.add(flap);
@@ -237,8 +220,8 @@ export function ScrollStory() {
     seal.geometry.center();
 
     // ---------------------------------------------------------- lanes
-    const native = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 4.2), glass(0xc7f5e9));
-    const evm = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 4.2), glass(0xdcd6ff));
+    const native = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 4.2), glass(0xa9efdf));
+    const evm = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 4.2), glass(0xcfc8ff));
     const nativeLabel = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.4), new THREE.MeshBasicMaterial({ map: labelTexture("NATIVE LANE · ML-DSA-87", "#2f7f78"), transparent: true, opacity: 0 }));
     const evmLabel = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.4), new THREE.MeshBasicMaterial({ map: labelTexture("EVM LANE · QBOND", "#5b4fd6"), transparent: true, opacity: 0 }));
     nativeLabel.rotation.x = evmLabel.rotation.x = -Math.PI / 2;
@@ -262,7 +245,7 @@ export function ScrollStory() {
     });
     const arcGroup = new THREE.Group();
     arcs.forEach((a) => arcGroup.add(a));
-    const clockMat = new THREE.MeshBasicMaterial({ color: 0x9bfed8, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const clockMat = new THREE.MeshBasicMaterial({ color: 0x46a39a, transparent: true, opacity: 0, side: THREE.DoubleSide });
     let clock = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.6, 96, 1, 0, 0.001), clockMat);
     let clockAt = -1;
 
@@ -285,18 +268,20 @@ export function ScrollStory() {
       return m;
     });
 
-    glowShell(card, 0xbfffee, 1.04, 2.6, 1.0);
-    glowShell(back, 0xbfffee, 1.04, 2.4, 1.1);
-    glowShell(front, 0xffffff, 1.03, 3.0, 0.6);
-    glowShell(seal, 0x9bfed8, 1.12, 1.8, 1.4);
-    coins.forEach((c) => glowShell(c, 0x6ff7e2, 1.12, 2.0, 0.9));
-    bonds.forEach((b) => glowShell(b, 0xb3a6ff, 1.1, 2.0, 1.0));
-    arcs.forEach((a) => glowShell(a, 0x9bfed8, 1.25, 1.6, 1.3));
-    glowShell(bow, 0xffd58a, 1.15, 2.0, 0.9);
+    glowShell(front, 0x46d9c4, 1.02, 3.2, 0.55);
+    glowShell(back, 0x46d9c4, 1.02, 3.2, 0.45);
+    // Fine teal edges so the glass lanes read on a light page.
+    const edges = (mesh: THREE.Mesh, color: number) => {
+      const l = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0 }));
+      mesh.add(l);
+      return l;
+    };
+    const nativeEdges = edges(native, 0x2f9c8f);
+    const evmEdges = edges(evm, 0x6d5ff0);
     const envShadow = softShadow(3.2);
     const coinShadow = softShadow(3.0);
     native.add(envShadow, coinShadow);
-    beam.material = new THREE.MeshBasicMaterial({ color: 0x9bfed8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    beam.material = new THREE.MeshBasicMaterial({ color: 0x46a39a, transparent: true, opacity: 0 });
 
     scene.add(card, envelope, seal, native, evm, beam, arcGroup, clock, key, ...coins, ...bonds, ...shards);
 
@@ -407,6 +392,8 @@ export function ScrollStory() {
       em.opacity = up * (1 - ease(seg(p, 0.74, 0.78)));
       (nativeLabel.material as THREE.MeshBasicMaterial).opacity = nm.opacity;
       (evmLabel.material as THREE.MeshBasicMaterial).opacity = em.opacity;
+      (nativeEdges.material as THREE.LineBasicMaterial).opacity = nm.opacity * 0.9;
+      (evmEdges.material as THREE.LineBasicMaterial).opacity = em.opacity * 0.9;
       native.visible = nm.opacity > 0.01;
       evm.visible = em.opacity > 0.01;
       native.position.set(0, mix(-1.5, 0, ease(seg(p, 0.18, 0.26))), 0);
