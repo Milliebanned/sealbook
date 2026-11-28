@@ -1,5 +1,49 @@
 [
   {
+    "at": "2026-11-28T12:48:08.695Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature re"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature re"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature re"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "answer": "refused: Missing or invalid parameters. Double check you have provided the correct parameters. URL: https://evm-testnet.qore.host Request body: {\"method\":\"eth_sendRawTransaction\",\"params\":[\"0x02f876822648018502e90edd00853b5f2f36008252089400000000000"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "answer": "refused: Missing or invalid parameters. Double check you have provided the correct parameters. URL: https://evm-testnet.qore.host Request body: {\"method\":\"eth_sendRawTransaction\",\"params\":[\"0x02f8b4822648018502e90edd00853b5f2f360083030d40943f4970ec7"
+      }
+    ]
+  },
+  {
     "at": "2026-11-28T12:43:01.228Z",
     "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
     "balanceBefore": "2850000",
