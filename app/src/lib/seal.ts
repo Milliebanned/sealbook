@@ -1,7 +1,8 @@
-import { verifyRecipientCard } from "@qorechain/qoreseal";
+import { seal, verifyRecipientCard } from "@qorechain/qoreseal";
 import { fetchKemKey, sealToAddresses } from "@qorechain/qoreseal/network";
 import { fetchPqKeyStatus } from "@qorechain/qoresign/network";
 import { NET, SEAL_PURPOSE } from "./config";
+import type { AuctionKey } from "./chain";
 
 /** What a sealed bid carries. Only the issuer can open it. */
 export interface SealedBid {
@@ -39,4 +40,20 @@ export function toBase64(b: Uint8Array): string {
   let s = "";
   for (const x of b) s += String.fromCharCode(x);
   return btoa(s);
+}
+
+/** Same bytes as bidAad in scripts/src/keys.ts: the envelope only opens for this auction of this escrow. */
+export function bidAad(escrow: string, auctionId: string): Uint8Array {
+  return new TextEncoder().encode(`sealbook:${escrow}:${auctionId}`);
+}
+
+/** Seal to the auction key, whose seed is split 2-of-3 between key holders. */
+export function sealToAuctionKey(key: AuctionKey, escrow: string, bid: SealedBid): Uint8Array {
+  return seal({
+    chainId: NET.chainId,
+    purpose: SEAL_PURPOSE,
+    recipients: [{ mlkemPublicKey: key.mlkemPublicKey, x25519PublicKey: key.x25519PublicKey }],
+    plaintext: new TextEncoder().encode(JSON.stringify(bid)),
+    aad: bidAad(escrow, bid.auctionId),
+  });
 }

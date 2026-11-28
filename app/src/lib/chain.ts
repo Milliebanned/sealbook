@@ -25,6 +25,27 @@ export const BOND_ABI = parseAbi([
   "function canHold(address) view returns (bool)",
 ]);
 
+export const KEYS_ABI = parseAbi([
+  "function keyOf(uint256 auctionId) view returns (bytes mlkemPublicKey, bytes32 x25519PublicKey, address[3] holders, bytes32[3] shareHashes, bytes[3] released, uint8 releasedCount)",
+]);
+
+export interface AuctionKey {
+  mlkemPublicKey: Uint8Array;
+  x25519PublicKey: Uint8Array;
+  holders: readonly string[];
+  releasedCount: number;
+}
+
+const bytes = (h: string) => Uint8Array.from((h.slice(2).match(/../g) ?? []).map((x) => parseInt(x, 16)));
+
+/** The auction's sealing key, published in SealbookKeys before bidding. */
+export async function auctionKey(id: number): Promise<AuctionKey | null> {
+  if (!DEPLOYMENT.keys) return null;
+  const [pk, x, holders, , , n] = await evm.readContract({ address: DEPLOYMENT.keys, abi: KEYS_ABI, functionName: "keyOf", args: [BigInt(id)] });
+  if (pk === "0x") return null;
+  return { mlkemPublicKey: bytes(pk), x25519PublicKey: bytes(x), holders, releasedCount: Number(n) };
+}
+
 export const EVM_STATUS = ["none", "open", "settled", "expired"] as const;
 
 export interface EvmAuction {

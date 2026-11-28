@@ -2,9 +2,9 @@ import { useState } from "react";
 import { commitment, newSalt, selfCheck } from "../lib/commitment";
 import { DEPLOYMENT, NET, fmtQor, txUrl } from "../lib/config";
 import { attachBidId, downloadBackup, rememberBid, type MyBid } from "../lib/mybids";
-import { checkIssuerCard, sealBid, toBase64, type SealedBid } from "../lib/seal";
+import { checkIssuerCard, sealBid, sealToAuctionKey, toBase64, type SealedBid } from "../lib/seal";
 import { executeEscrow, type Connected } from "../lib/wallet";
-import type { EvmAuction } from "../lib/chain";
+import { auctionKey, type EvmAuction } from "../lib/chain";
 
 type Step = { label: string; state: "todo" | "doing" | "done" | "error" };
 
@@ -36,19 +36,20 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
     if (belowMin) return setError(`The minimum price is ${fmtQor(auction.minPrice)} per bond.`);
 
     setSteps([
-      { label: "Check the issuer's recipient card against the chain", state: "todo" },
+      { label: "Read this auction's sealing key from the chain", state: "todo" },
       { label: "Seal your bid with ML-KEM-1024 in this browser", state: "todo" },
       { label: "Save your opening here (and as a file) for self-reveal", state: "todo" },
       { label: "Lock cash on the Native lane, signed by QoreX with ML-DSA-87", state: "todo" },
     ]);
     try {
       set(0, "doing");
-      await checkIssuerCard(DEPLOYMENT.issuer, DEPLOYMENT.issuerCard);
+      const key = await auctionKey(auction.id);
+      if (!key) await checkIssuerCard(DEPLOYMENT.issuer, DEPLOYMENT.issuerCard);
       set(0, "done");
 
       set(1, "doing");
       const sealed: SealedBid = { v: 1, auctionId: String(auction.id), bidder: wallet.address, price: priceU.toString(), qty: qtyN.toString(), salt: newSalt() };
-      const envelope = await sealBid(DEPLOYMENT.issuer, DEPLOYMENT.issuerCard, sealed);
+      const envelope = key ? sealToAuctionKey(key, DEPLOYMENT.escrow, sealed) : await sealBid(DEPLOYMENT.issuer, DEPLOYMENT.issuerCard, sealed);
       const c = commitment(DEPLOYMENT.escrow, BigInt(auction.id), wallet.address, { price: priceU, qty: qtyN, salt: sealed.salt });
       set(1, "done");
 
@@ -84,8 +85,9 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
     <div className="card">
       <h3>Place a sealed bid</h3>
       <p className="muted">
-        Nobody, including the issuer, can read your bid before bidding closes. Your price and quantity are sealed to the issuer's
-        ML-KEM-1024 key; only a commitment and the locked cash are public.
+        Nobody, including the issuer, can read your bid before bidding closes. Your price and quantity are sealed in this browser
+        with ML-KEM-1024 to a key whose secret is split between three holders; the chain lets them release it only after close,
+        and two are needed. Only a commitment and the locked cash are public.
       </p>
       <div className="grid3">
         <label>

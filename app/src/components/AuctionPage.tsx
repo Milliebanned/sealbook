@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  auctionKey,
+  type AuctionKey,
   bondInfo,
   evmAuction,
   nativeAuction,
@@ -39,6 +41,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
   const [bids, setBids] = useState<NativeBid[]>([]);
   const [bond, setBond] = useState<{ name: string; symbol: string; faceValue: bigint } | null>(null);
   const [msg, setMsg] = useState("");
+  const [key, setKey] = useState<AuctionKey | null>(null);
 
   const load = useCallback(async () => {
     const e = await evmAuction(id);
@@ -46,6 +49,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
     if (e.bond && e.status !== "none") bondInfo(e.bond as `0x${string}`).then(setBond).catch(() => {});
     setNat(await nativeAuction(id));
     setBids(await nativeBids(id).catch(() => []));
+    setKey(await auctionKey(id).catch(() => null));
   }, [id]);
 
   useEffect(() => {
@@ -151,6 +155,18 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
             <p className="muted">The escrow is not live yet (awaiting governance).</p>
           )}
         </div>
+      </div>
+
+      <div className="card row between">
+        <span>
+          <b>Sealing key</b>{" "}
+          <span className="muted small">
+            {key
+              ? `fresh ML-KEM-1024 key for this auction; its secret is split between 3 holders, 2 needed, released only after close`
+              : "no auction key published: bids seal to the issuer's registered key"}
+          </span>
+        </span>
+        {key && <span className={`pill ${key.releasedCount >= 2 ? "settled" : "open"}`}>{key.releasedCount} of 3 shares released</span>}
       </div>
 
       {bidding && <BidForm auction={evm} wallet={wallet} onDone={load} />}

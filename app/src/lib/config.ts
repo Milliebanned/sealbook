@@ -23,6 +23,8 @@ export interface Deployment {
   issuer?: string;
   issuerEvm?: string;
   issuerCard?: unknown;
+  keys?: `0x${string}`;
+  holders?: Record<string, { address: string; evm: string }>;
   evidence: Record<string, string>;
 }
 
