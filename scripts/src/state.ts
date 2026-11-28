@@ -15,6 +15,10 @@ export interface Deployment {
   issuer?: string;
   issuerEvm?: string;
   issuerCard?: RecipientCard;
+  /** SealbookKeys: the per-auction sealing key and its 2-of-3 release rule. */
+  keys?: string;
+  /** Key holders' published recipient cards, by account name. */
+  holders?: Record<string, { address: string; evm: string; card: RecipientCard }>;
   /** Transactions worth showing a juror, by label. */
   evidence: Record<string, string>;
 }

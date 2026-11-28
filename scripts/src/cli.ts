@@ -16,6 +16,7 @@ import { balance, querySmart, sendNative, wasmExecute, wasmInstantiate, eventAtt
 import { checkCard, isMyKemKey, kemStatus, makeCard, openBid, registerKemMessage, sealBid, toOpening, type SealedBid } from "./seal.js";
 import { loadDeployment, need, record, saveDeployment } from "./state.js";
 import { findCodeId, proposalStatus, proposeAllowlist, proposeStore, wasmInfo } from "./gov.js";
+import { myShare, openWithAuctionKey, prepareAuctionKey, publishedKey, recoverAuctionKey, sealToAuctionKey, type KeyHolder } from "./keys.js";
 
 const QOR = 1_000_000n;
 const fmtQor = (u: bigint) => `${(Number(u) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 })} QOR`;
@@ -57,7 +58,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
   account new <name>                 create a test account (keys stay in ${KEY_DIR})
   account list                       addresses, balances, key status
   fund <from> <to> <QOR>             send test QOR between accounts (hybrid-signed)
-  register <name> [--issuer]         register the ML-DSA-87 key; --issuer also registers
+  register <name> [--issuer|--kem]   register the ML-DSA-87 key; --issuer also registers
                                      the ML-KEM-1024 key and publishes the recipient card
   deploy evm --operator <n> --issuer <n> [--supply 1000 --face 100]
                                      deploy SealbookHouse and the issuer's QBond
@@ -65,6 +66,10 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
                                      instantiate the escrow (controller = SealbookHouse)
                                      and bind it on the EVM lane
   auction create [--issuer <n>] --supply <n> --min <uqor> --close-in <min> [--settle-window <min>]
+  keys deploy [--as <n>]             deploy SealbookKeys
+  keys publish <auction> [--holders a,b,c]
+                                     fresh auction key, seed split 2-of-3 to the holders
+  keys release <holder> <auction>    a holder releases their share (only after close)
   bid <name> <auction> <price uqor> <qty> [--lock <uqor>]
                                      seal a bid to the issuer and lock cash on the Native lane
   reveal <name> <auction> <bid>      publish your own opening after close
@@ -117,7 +122,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
     const acc = await loadAccount(arg(pos, 0, "register <name> [--issuer]"));
     const r = await ensurePqcKey(acc);
     console.log(r === "already" ? "ML-DSA-87 key: already registered" : `ML-DSA-87 key registered (classical-only, the one allowed): ${txLink(r.hash)}`);
-    if (!("issuer" in opt)) return;
+    if (!("issuer" in opt) && !("kem" in opt)) return;
     const kem = await kemStatus(acc.unified.cosmos);
     if (kem.registered && kem.publicKey && isMyKemKey(acc, kem.publicKey)) {
       console.log("ML-KEM-1024 key: already registered");
@@ -126,11 +131,15 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
       console.log(`ML-KEM-1024 key registered (hybrid-signed): ${txLink(t.hash)}`);
     }
     const d = loadDeployment();
-    d.issuer = acc.unified.cosmos;
-    d.issuerEvm = acc.unified.evm;
-    d.issuerCard = makeCard(acc);
+    const card = makeCard(acc);
+    if ("issuer" in opt) {
+      d.issuer = acc.unified.cosmos;
+      d.issuerEvm = acc.unified.evm;
+      d.issuerCard = card;
+    }
+    d.holders = { ...(d.holders ?? {}), [acc.name]: { address: acc.unified.cosmos, evm: acc.unified.evm, card } };
     saveDeployment(d);
-    await checkCard(acc.unified.cosmos, d.issuerCard);
+    await checkCard(acc.unified.cosmos, card);
     console.log("Recipient card signed with both keys, checked against the chain and saved to deployments/diana.json");
   },
 
@@ -217,7 +226,9 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
     await checkCard(issuer, card);
 
     const sealed: SealedBid = { v: 1, auctionId, bidder: acc.unified.cosmos, price: price.toString(), qty: qty.toString(), salt: newSalt() };
-    const envelope = await sealBid(issuer, card, sealed);
+    const auctionKey = d.keys ? await publishedKey(d.keys as Hex, BigInt(auctionId)) : undefined;
+    const envelope = auctionKey ? sealToAuctionKey(auctionKey, escrow, sealed) : await sealBid(issuer, card, sealed);
+    if (auctionKey) console.log("sealed to the auction key (2-of-3 holders, opens only after close)");
     const c = commitment(escrow, BigInt(auctionId), acc.unified.cosmos, toOpening(sealed));
     // Lock more than price * qty to hide the size of the bid.
     const lock = BigInt(opt.lock ?? (price * qty).toString());
@@ -260,8 +271,12 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
     const { bids } = await querySmart<{ bids: Array<{ id: number; bidder: string; envelope: string; commitment: string }> }>(escrow, {
       bids: { auction_id: Number(auctionId), limit: 40 },
     });
+    const auctionKey = d.keys ? await publishedKey(d.keys as Hex, BigInt(auctionId)) : undefined;
+    const rebuilt = auctionKey ? await recoverAuctionKey(auctionKey) : undefined;
+    if (rebuilt) console.log(`rebuilt the auction key from ${auctionKey!.releasedCount} released shares; anyone can do this now`);
     const openings = bids.map((b) => {
-      const sealed = openBid(issuer, Buffer.from(b.envelope, "base64"));
+      const env = Buffer.from(b.envelope, "base64");
+      const sealed = rebuilt ? openWithAuctionKey(rebuilt, escrow, auctionId, env) : openBid(issuer, env);
       const fine = sealed && sealed.auctionId === auctionId && sealed.bidder === b.bidder;
       let o: Opening | undefined = fine ? toOpening(sealed) : undefined;
       // Never submit an opening that does not match: it would fail the whole settlement.
@@ -286,6 +301,50 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
     const escrow = need(loadDeployment(), "escrow", "");
     const tx = await sendNative(acc, [wasmExecute(acc.unified.cosmos, escrow, { reclaim: { auction_id: Number(arg(pos, 1, usage)), bid_id: Number(arg(pos, 2, usage)) } })]);
     console.log(`cash returned to ${acc.unified.cosmos}: ${txLink(tx.hash)}`);
+  },
+
+  async keys(args) {
+    const { pos, opt } = flags(args);
+    const d = loadDeployment();
+    if (pos[0] === "deploy") {
+      const acc = await loadAccount(opt.as ?? "operator");
+      await openWindow(acc, { txs: 1, gas: 5_000_000n, blocks: 200 });
+      const k = await deploy(acc, "SealbookKeys", [need(d, "house", "")]);
+      d.keys = k.address;
+      record(d, "deploy SealbookKeys (2-of-3 key release rule)", k.hash);
+      console.log(`SealbookKeys ${k.address}`);
+      return;
+    }
+    if (pos[0] === "publish") {
+      const auctionId = BigInt(arg(pos, 1, "keys publish <auction> [--issuer <n>] [--holders a,b,c]"));
+      const issuer = await loadAccount(opt.issuer ?? "issuer");
+      const names = (opt.holders ?? "issuer,operator,warden").split(",");
+      const holders: KeyHolder[] = names.map((n) => {
+        const h = d.holders?.[n];
+        if (!h) throw new Error(`${n} has no published card: run  register ${n} --kem`);
+        return { name: n, address: h.address, evm: h.evm as Hex, card: h.card };
+      });
+      const k = await prepareAuctionKey(auctionId, holders);
+      const keysAddr = need(d, "keys", "run  keys deploy  first") as Hex;
+      await openWindow(issuer, { txs: 1, gas: 4_000_000n, blocks: 200, targets: [keysAddr] });
+      const hash = await write(issuer, "SealbookKeys", keysAddr, "publish", [auctionId, k.mlkemPublicKey, k.x25519PublicKey, k.holders, k.shareHashes, k.sealedShares], 4_000_000n);
+      record(d, `publish auction ${auctionId} key (2-of-3: ${names.join(", ")})`, hash);
+      console.log(`auction ${auctionId}: bids now seal to a fresh key whose seed is split 2-of-3 between ${names.join(", ")}; the seed was never stored: ${txLink(hash)}`);
+      return;
+    }
+    if (pos[0] === "release") {
+      const usage = "keys release <holder> <auction>";
+      const holder = await loadAccount(arg(pos, 1, usage));
+      const auctionId = BigInt(arg(pos, 2, usage));
+      const keysAddr = need(d, "keys", "") as Hex;
+      const { index, share } = await myShare(keysAddr, auctionId, holder);
+      await openWindow(holder, { txs: 1, gas: 500_000n, blocks: 200, targets: [keysAddr] });
+      const hash = await write(holder, "SealbookKeys", keysAddr, "release", [auctionId, index, `0x${Buffer.from(share).toString("hex")}`], 500_000n);
+      record(d, `${holder.name} releases share ${index} of auction ${auctionId}`, hash);
+      console.log(`share ${index} released by ${holder.name} (the contract only accepts it after close, and only if it matches its commitment): ${txLink(hash)}`);
+      return;
+    }
+    throw new Error("usage: npm run sb -- keys deploy|publish|release ...");
   },
 
   async gov(args) {
