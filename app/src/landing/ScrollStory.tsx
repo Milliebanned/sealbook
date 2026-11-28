@@ -75,11 +75,23 @@ varying vec2 vUv;
 uniform float uTime;
 uniform float uAspect;
 uniform float uIntensity;
-// A quiet studio: white in the middle, the palest mint-grey toward the edges.
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float blob(vec2 p, vec2 c, float r){ return exp(-dot(p - c, p - c) / (r * r)); }
+// Soft paper: an off-white base with pale mint, lavender and sand drifting
+// slowly behind the scene, a light vignette and a fine grain.
 void main(){
-  vec2 d = (vUv - vec2(0.5, 0.56)) * vec2(uAspect, 1.0);
-  float r = length(d);
-  vec3 col = mix(vec3(1.0), vec3(0.925, 0.958, 0.953), smoothstep(0.25, 1.15, r));
+  vec2 p = vUv * vec2(uAspect, 1.0);
+  float t = uTime * 0.06;
+  vec3 base = vec3(0.953, 0.961, 0.949);
+  vec3 mint = vec3(0.86, 0.95, 0.92);
+  vec3 lav  = vec3(0.91, 0.90, 0.97);
+  vec3 sand = vec3(0.965, 0.935, 0.895);
+  vec3 col = base;
+  col = mix(col, mint, 0.85 * blob(p, vec2(0.25 * uAspect + 0.08 * sin(t), 0.7 + 0.06 * cos(t * 1.3)), 0.55));
+  col = mix(col, lav,  0.75 * blob(p, vec2(0.8 * uAspect + 0.07 * cos(t * 0.8), 0.78 + 0.05 * sin(t)), 0.5));
+  col = mix(col, sand, 0.6 * blob(p, vec2(0.62 * uAspect + 0.06 * sin(t * 1.1), 0.12 + 0.05 * cos(t * 0.9)), 0.5));
+  col *= mix(0.965, 1.0, smoothstep(1.2, 0.3, distance(vUv, vec2(0.5, 0.55))));
+  col += (hash(vUv * 1024.0 + fract(uTime)) - 0.5) * 0.018;
   gl_FragColor = vec4(mix(vec3(1.0), col, uIntensity), 1.0);
 }`;
 

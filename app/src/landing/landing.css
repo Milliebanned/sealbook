@@ -139,4 +139,5 @@
 }
 .story-pinned .landing .story, .landing.story-pinned .story { height: 100vh; }
 .story-pinned .hero, .story-pinned .l-foot { display: none; }
-.story-sticky { background: #fff; }
+.story-sticky { background: #f3f5f2; }
+.landing .l-foot { border-top-color: #e4e8e4; }
