@@ -87,3 +87,5 @@ th { color: var(--muted); font-weight: 500; }
   .bridge { max-width: none; flex-direction: row; gap: 8px; }
   .grid3 { grid-template-columns: 1fr; }
 }
+.guide { padding-left: 20px; line-height: 1.7; }
+.guide li { margin: 4px 0; }

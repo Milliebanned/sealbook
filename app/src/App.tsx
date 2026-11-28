@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AuctionPage } from "./components/AuctionPage";
 import { VerifyPage } from "./components/VerifyPage";
+import { GetStarted, MyPage } from "./components/MyPage";
 import { evmAuctions, type EvmAuction } from "./lib/chain";
 import { DEPLOYMENT, REPO, fmtQor, short } from "./lib/config";
 import { connect, qorexAvailable, type Connected } from "./lib/wallet";
@@ -44,6 +45,8 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <GetStarted />
 
       <h2>Auctions</h2>
       {auctions === null && <p className="muted">Loading from the EVM lane…</p>}
@@ -89,6 +92,7 @@ export default function App() {
         </a>
         <nav>
           <a href="#/">Auctions</a>
+          <a href="#/me">My bonds</a>
           <a href="#/verify">Verify</a>
           <a href={REPO} target="_blank" rel="noreferrer">
             Code
@@ -113,7 +117,7 @@ export default function App() {
           stored and allowlisted.
         </p>
       )}
-      <main>{route.startsWith("#/verify") ? <VerifyPage /> : auctionId ? <AuctionPage id={Number(auctionId)} wallet={wallet} /> : <Home />}</main>
+      <main>{route.startsWith("#/verify") ? <VerifyPage /> : route.startsWith("#/me") ? <MyPage wallet={wallet} /> : auctionId ? <AuctionPage id={Number(auctionId)} wallet={wallet} /> : <Home />}</main>
       <footer className="muted small">
         Sealbook · qorechain-diana testnet only · test tokens have no value · <a href={REPO}>source (MIT)</a>
       </footer>

@@ -55,6 +55,15 @@ export function VerifyPage() {
         const bound = await evm.readContract({ address: d.house, abi: HOUSE_ABI, functionName: "nativeEscrow" }).catch(() => "");
         add({ label: "SealbookHouse is bound to that escrow, once and for all", detail: bound ? bound : "not bound yet", ok: d.escrow ? bound === d.escrow : null, link: addrUrl(d.house) });
       }
+      if (d.keys) {
+        const keysHouse = await evm.readContract({ address: d.keys, abi: [{ type: "function", name: "house", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }] as const, functionName: "house" }).catch(() => "");
+        add({
+          label: "SealbookKeys reads close times from SealbookHouse, so no share can be released before the chain says bidding closed",
+          detail: `house ${keysHouse}`,
+          ok: !!keysHouse && keysHouse.toLowerCase() === d.house?.toLowerCase(),
+          link: addrUrl(d.keys),
+        });
+      }
       if (d.bond && d.issuerEvm) {
         const issuerOk = await evm.readContract({ address: d.bond, abi: BOND_ABI, functionName: "canHold", args: [d.issuerEvm as `0x${string}`] });
         const randomOk = await evm.readContract({ address: d.bond, abi: BOND_ABI, functionName: "canHold", args: ["0x000000000000000000000000000000000000dEaD"] });
