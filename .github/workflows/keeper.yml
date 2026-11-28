@@ -8,6 +8,9 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: keeper
   cancel-in-progress: false
@@ -38,3 +41,19 @@ jobs:
           SEALBOOK_MNEMONIC_WARDEN: ${{ secrets.SEALBOOK_MNEMONIC_WARDEN }}
           SEALBOOK_MNEMONIC_ALICE: ${{ secrets.SEALBOOK_MNEMONIC_ALICE }}
           SEALBOOK_MNEMONIC_BOB: ${{ secrets.SEALBOOK_MNEMONIC_BOB }}
+      # The drill runs every 6 hours (and on manual runs), not on every pass.
+      - run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ $((10#$(date -u +%H) % 6)) -eq 0 ] && [ $((10#$(date -u +%M))) -lt 15 ]; }; then
+            npm run drill
+          else
+            echo "drill not due"
+          fi
+        working-directory: scripts
+        env:
+          SEALBOOK_MNEMONIC_VICTIM: ${{ secrets.SEALBOOK_MNEMONIC_VICTIM }}
+      - name: Publish the drill log
+        run: |
+          git config user.name "sealbook-keeper"
+          git config user.email "sealbook-keeper@users.noreply.github.com"
+          git add drill/log.json
+          git diff --cached --quiet || (git commit -m "drill: attack log $(date -u +%Y-%m-%dT%H:%MZ)" && git push)

@@ -75,7 +75,7 @@ export async function sendNative(
 }
 
 /** The SDK registry plus the CosmWasm messages Sealbook sends. */
-const registry = qorechainRegistry([
+export const registry = qorechainRegistry([
   ["/cosmwasm.wasm.v1.MsgExecuteContract", MsgExecuteContract],
   ["/cosmwasm.wasm.v1.MsgInstantiateContract", MsgInstantiateContract],
 ]);
