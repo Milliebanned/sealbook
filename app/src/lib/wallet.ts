@@ -1,6 +1,6 @@
 import { getQorexNative, hasCapability, qorexSignAndBroadcast, type QorexSignAndBroadcastResult } from "@qorechain/qorex-types";
 import { MsgExecuteContract } from "cosmjs-types/cosmwasm/wasm/v1/tx";
-import { fetchPqKeyStatus } from "@qorechain/qoresign/network";
+import { pqKeyStatus } from "./chain";
 import { NET } from "./config";
 
 export interface Connected {
@@ -18,8 +18,8 @@ export async function connect(): Promise<Connected> {
   if (!n) throw new Error("QoreX is not installed. Install the QoreX extension (or open this page in the QoreX app) and switch it to Testnet.");
   await n.enable(NET.chainId);
   const key = await n.getKey(NET.chainId);
-  const pq = await fetchPqKeyStatus({ rest: NET.rest, address: key.bech32Address }).catch(() => ({ registered: false }));
-  return { address: key.bech32Address, pqRegistered: !!pq.registered };
+  const pq = await pqKeyStatus(key.bech32Address);
+  return { address: key.bech32Address, pqRegistered: pq.registered };
 }
 
 /**

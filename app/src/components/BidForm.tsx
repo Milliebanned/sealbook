@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { commitment, newSalt, selfCheck } from "../lib/commitment";
 import { DEPLOYMENT, NET, fmtQor, txUrl } from "../lib/config";
-import { attachBidId, downloadBackup, rememberBid, type MyBid } from "../lib/mybids";
-import { checkIssuerCard, sealBid, sealToAuctionKey, toBase64, type SealedBid } from "../lib/seal";
+import { downloadBackup, rememberBid, type MyBid } from "../lib/mybids";
+import { sealToAuctionKey, toBase64, type SealedBid } from "../lib/seal";
 import { executeEscrow, type Connected } from "../lib/wallet";
 import { auctionKey, type EvmAuction } from "../lib/chain";
 
@@ -30,13 +30,13 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
     setResult(null);
     if (!wallet) return setError("Connect QoreX first.");
     if (!wallet.pqRegistered) return setError("Your account has no ML-DSA-87 key on chain yet. Register it in QoreX first.");
-    if (!DEPLOYMENT.escrow || !DEPLOYMENT.issuer || !DEPLOYMENT.issuerCard) return setError("The escrow is not live yet.");
+    if (!DEPLOYMENT.escrow) return setError("The escrow is not live yet.");
     if (!selfCheck()) return setError("This browser computed the commitment test vector wrongly; bidding is disabled to protect your funds.");
     if (priceU <= 0n || qtyN <= 0n) return setError("Enter a price and a quantity.");
     if (belowMin) return setError(`The minimum price is ${fmtQor(auction.minPrice)} per bond.`);
 
     setSteps([
-      { label: "Read this auction's sealing key from the chain", state: "todo" },
+      { label: "Read this auction's sealing key from SealbookKeys", state: "todo" },
       { label: "Seal your bid with ML-KEM-1024 in this browser", state: "todo" },
       { label: "Save your opening here (and as a file) for self-reveal", state: "todo" },
       { label: "Lock cash on the Native lane, signed by QoreX with ML-DSA-87", state: "todo" },
@@ -44,17 +44,17 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
     try {
       set(0, "doing");
       const key = await auctionKey(auction.id);
-      if (!key) await checkIssuerCard(DEPLOYMENT.issuer, DEPLOYMENT.issuerCard);
+      if (!key) throw new Error("this auction has no sealing key published yet; try again in a minute");
       set(0, "done");
 
       set(1, "doing");
       const sealed: SealedBid = { v: 1, auctionId: String(auction.id), bidder: wallet.address, price: priceU.toString(), qty: qtyN.toString(), salt: newSalt() };
-      const envelope = key ? sealToAuctionKey(key, DEPLOYMENT.escrow, sealed) : await sealBid(DEPLOYMENT.issuer, DEPLOYMENT.issuerCard, sealed);
+      const envelope = sealToAuctionKey(key, DEPLOYMENT.escrow, sealed);
       const c = commitment(DEPLOYMENT.escrow, BigInt(auction.id), wallet.address, { price: priceU, qty: qtyN, salt: sealed.salt });
       set(1, "done");
 
       set(2, "doing");
-      const mine: MyBid = { ...sealed, lockedUqor: lock.toString(), savedAt: Date.now() };
+      const mine: MyBid = { ...sealed, commitment: c, lockedUqor: lock.toString(), savedAt: Date.now() };
       rememberBid(mine);
       downloadBackup(mine);
       set(2, "done");
@@ -67,12 +67,7 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
         [{ denom: NET.denom, amount: lock.toString() }],
       );
       set(3, "done");
-      // The bid id is in the transaction events; read it back.
-      const tx = await fetch(`${NET.rest}/cosmos/tx/v1beta1/txs/${res.txHash}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const attr = tx?.tx_response?.events
-        ?.flatMap((e: any) => (e.type === "wasm" ? e.attributes : []))
-        .find((a: any) => a.key === "bid_id");
-      if (attr) attachBidId(sealed.salt, Number(attr.value), res.txHash);
+      rememberBid({ ...mine, txHash: res.txHash });
       setResult({ hash: res.txHash, shield: res.shield, envelope: envelope.length });
       onDone();
     } catch (e) {
@@ -82,9 +77,9 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
   }
 
   return (
-    <div className="card">
-      <h3>Place a sealed bid</h3>
-      <p className="muted">
+    <section className="block bid">
+      <h2>Place a sealed bid</h2>
+      <p className="quiet">
         Nobody, including the issuer, can read your bid before bidding closes. Your price and quantity are sealed in this browser
         with ML-KEM-1024 to a key whose secret is split between three holders; the chain lets them release it only after close,
         and two are needed. Only a commitment and the locked cash are public.
@@ -103,7 +98,7 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
           <input inputMode="decimal" value={cover} onChange={(e) => setCover(e.target.value)} placeholder="0" />
         </label>
       </div>
-      <p className="muted small">
+      <p className="quiet small">
         You lock <b>{fmtQor(lock)}</b>
         {coverU > 0n ? " (extra cover hides the size of your bid; it is refunded)" : ""}. If you win you pay the clearing price,
         which is never above your price; the rest comes back to you.
@@ -131,6 +126,6 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
           · QoreX shield: <b>{result.shield}</b>
         </p>
       )}
-    </div>
+    </section>
   );
 }

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "keeper": "tsx src/keeper.ts",
-    "drill": "tsx src/drill.ts"
+    "drill": "tsx src/drill.ts",
+    "snapshot": "tsx src/snapshot.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.39.0",

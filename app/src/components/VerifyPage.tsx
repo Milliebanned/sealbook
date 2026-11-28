@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { BOND_ABI, HOUSE_ABI, evm, querySmart, rest } from "../lib/chain";
-import { DEPLOYMENT, REPO, addrUrl, txUrl } from "../lib/config";
+import { BOND_ABI, HOUSE_ABI, evm, snapshot } from "../lib/chain";
+import { DEPLOYMENT, addrUrl, txUrl } from "../lib/config";
 import { selfCheck } from "../lib/commitment";
 
 type Check = { label: string; detail: string; ok: boolean | null; link?: string };
@@ -20,35 +20,26 @@ export function VerifyPage() {
 
       add({ label: "Bid commitment computed in this browser matches the escrow's test vector", detail: "native/src/conformance.rs", ok: selfCheck() });
 
-      if (d.escrowCodeId) {
-        const code = await rest<any>(`/cosmwasm/wasm/v1/code/${d.escrowCodeId}`).catch(() => null);
-        const hash = code?.code_info?.data_hash?.toLowerCase();
-        add({
-          label: `Escrow code ${d.escrowCodeId} on chain is the reproducible build of native/`,
-          detail: `chain ${hash ?? "?"} vs build ${d.escrowCodeHash}`,
-          ok: !!hash && hash === d.escrowCodeHash,
-          link: REPO,
-        });
+      const snap = await snapshot();
+      const age = snap ? Math.max(0, Math.round((Date.now() - Date.parse(snap.at)) / 60000)) : null;
+      const asOf = age === null ? "" : ` · Native lane read ${age} min ago`;
+      if (!snap) {
+        add({ label: "Native lane facts", detail: "the snapshot could not be loaded", ok: null });
       } else {
-        add({ label: "Escrow code stored by governance", detail: `awaiting the vote; build sha256 ${d.escrowCodeHash ?? "?"}`, ok: null });
-      }
-
-      if (d.escrow) {
-        const info = await rest<any>(`/cosmwasm/wasm/v1/contract/${d.escrow}`).catch(() => null);
-        add({ label: "Escrow has no admin, so it can never be migrated", detail: `admin: "${info?.contract_info?.admin ?? "?"}"`, ok: info ? !info.contract_info.admin : false, link: addrUrl(d.escrow) });
-        const cfg = await querySmart<any>(d.escrow, { config: {} }).catch(() => null);
-        add({ label: "Escrow's only controller is SealbookHouse", detail: `controller ${cfg?.controller ?? "?"}`, ok: cfg?.controller === d.houseQor });
-        const params = await rest<any>("/qorechain/crossvm/v1/params").catch(() => null);
-        const target = `cosmwasm:${d.escrow}`;
-        const listed = !!params?.bridge_allowed_targets?.includes(target);
-        const pin = params?.bridge_target_pins?.find((p: any) => p.target === target);
+        add({
+          label: `Escrow code ${snap.code?.id ?? "?"} on chain is the reproducible build of native/`,
+          detail: `chain ${snap.code?.dataHash ?? "?"} = build ${d.escrowCodeHash}${asOf}`,
+          ok: !!snap.code && snap.code.dataHash === d.escrowCodeHash,
+          link: snap.sources.code,
+        });
+        add({ label: "Escrow has no admin, so it can never be migrated", detail: `admin: "${snap.contract?.admin ?? "?"}"${asOf}`, ok: snap.contract ? snap.contract.admin === "" : false, link: snap.sources.contract });
+        add({ label: "Escrow's only controller is SealbookHouse", detail: `controller ${snap.config?.controller ?? "?"}${asOf}`, ok: snap.config?.controller === d.houseQor, link: snap.sources.contract });
         add({
           label: "The CrossVM bridge may call the escrow (governance allowlist)",
-          detail: listed ? `listed, pinned to code ${pin?.code_id ?? "?"}` : "not listed yet",
-          ok: listed ? (pin ? String(pin.code_id) === d.escrowCodeId : true) : null,
+          detail: snap.bridge.listed ? `listed, pinned to code ${snap.bridge.pin?.code_id ?? "?"}${asOf}` : `not listed yet: proposal 53 is in voting${asOf}`,
+          ok: snap.bridge.listed ? (snap.bridge.pin ? snap.bridge.pin.code_id === d.escrowCodeId : true) : null,
+          link: snap.sources.crossvm,
         });
-      } else {
-        add({ label: "Escrow instantiated", detail: "after the store proposal passes", ok: null });
       }
 
       if (d.house) {
@@ -74,9 +65,8 @@ export function VerifyPage() {
           link: addrUrl(d.bond),
         });
       }
-      if (d.issuer) {
-        const kem = await rest<any>(`/qorechain/pqc/v1/kem/${d.issuer}`).catch(() => null);
-        add({ label: "The issuer's ML-KEM-1024 key is in the on-chain registry", detail: d.issuer, ok: !!kem, link: addrUrl(d.issuer) });
+      if (d.issuer && snap) {
+        add({ label: "The issuer's ML-KEM-1024 key is in the on-chain registry", detail: d.issuer, ok: snap.issuerKem.registered, link: snap.sources.issuerKem });
       }
     })();
   }, []);
@@ -84,7 +74,7 @@ export function VerifyPage() {
   return (
     <div>
       <h2>Verify it yourself</h2>
-      <p className="muted">Every line below is read live from qorechain-diana in your browser. No wallet needed.</p>
+      <p className="quiet">EVM-lane lines are read live in your browser. QoreChain&rsquo;s Native REST API does not accept browser requests yet, so Native-lane lines come from a snapshot the keeper takes every 15 minutes; each links to the exact URL it was read from. No wallet needed.</p>
       <div className="card">
         {checks.map((c) => (
           <div key={c.label} className="check">

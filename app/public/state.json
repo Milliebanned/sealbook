@@ -1,0 +1,32 @@
+{
+ "at": "2026-11-28T19:30:58.935Z",
+ "chainId": "qorechain-diana",
+ "escrow": "qor1ju47mu5g9dqv6f0l69u63m6ent8cev5xhaeza2zg3zhqc98jz60q33snch",
+ "bridge": {
+  "listed": false,
+  "pin": null
+ },
+ "code": {
+  "id": "867",
+  "dataHash": "b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661"
+ },
+ "contract": {
+  "admin": "",
+  "codeId": "867",
+  "label": "sealbook-escrow"
+ },
+ "config": {
+  "controller": "qor1j0fejz6sx20pqvupp2cxj88g55zm4mjjds9cd6",
+  "denom": "uqor"
+ },
+ "issuerKem": {
+  "registered": true
+ },
+ "auctions": {},
+ "sources": {
+  "crossvm": "https://api-testnet.qore.host/qorechain/crossvm/v1/params",
+  "code": "https://api-testnet.qore.host/cosmwasm/wasm/v1/code/867",
+  "contract": "https://api-testnet.qore.host/cosmwasm/wasm/v1/contract/qor1ju47mu5g9dqv6f0l69u63m6ent8cev5xhaeza2zg3zhqc98jz60q33snch",
+  "issuerKem": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1pnsv95m0ed3r3frl66zs6kncc0pq2nkewwl5wn"
+ }
+}

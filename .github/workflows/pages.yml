@@ -1,9 +1,13 @@
 name: pages
 
-# Builds the web app and publishes it to GitHub Pages on every push to main.
+# Builds the web app and publishes it to GitHub Pages. Every 15 minutes it
+# also refreshes state.json: QoreChain's Native REST API sends no CORS
+# headers, so the page cannot read the Native lane itself.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,11 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge build
+        working-directory: evm
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: scripts
+      - name: Snapshot the Native lane
+        run: npm run snapshot
+        working-directory: scripts
       - run: npm ci
         working-directory: app
       - run: npm run build

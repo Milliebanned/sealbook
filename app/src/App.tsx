@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { AuctionPage } from "./components/AuctionPage";
 import { VerifyPage } from "./components/VerifyPage";
-import { GetStarted, MyPage } from "./components/MyPage";
+import { MyPage } from "./components/MyPage";
 import { DrillPage } from "./components/DrillPage";
 import { Landing } from "./landing/Landing";
+import { Seal } from "./landing/Seal";
 import "./landing/landing.css";
-import { evmAuctions, type EvmAuction } from "./lib/chain";
-import { DEPLOYMENT, REPO, fmtQor, short } from "./lib/config";
+import { evmAuctions, snapshot, type EvmAuction } from "./lib/chain";
+import { fmtQor, short } from "./lib/config";
 import { connect, qorexAvailable, type Connected } from "./lib/wallet";
 
 function useRoute() {
@@ -19,54 +20,122 @@ function useRoute() {
   return hash;
 }
 
+function useNow() {
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+export function countdown(s: number) {
+  if (s <= 0) return "0s";
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${m}m`;
+  return `${m}m ${s % 60}s`;
+}
+
+/** Whether governance has listed the escrow on the CrossVM bridge yet. */
+function useBridgeLive() {
+  const [live, setLive] = useState<boolean | null>(null);
+  useEffect(() => {
+    snapshot()
+      .then((s) => setLive(s ? s.bridge.listed : null))
+      .catch(() => setLive(null));
+  }, []);
+  return live;
+}
+
 function Home() {
+  const now = useNow();
   const [auctions, setAuctions] = useState<EvmAuction[] | null>(null);
   useEffect(() => {
     evmAuctions().then(setAuctions).catch(() => setAuctions([]));
   }, []);
-  const now = Date.now() / 1000;
+
   return (
-    <div>
-      <section className="hero">
-        <h1>Bonds sold by sealed bid, settled across two VMs in one transaction.</h1>
-        <p>
-          Sealbook is a sealed-bid issuance desk on QoreChain. The bond lives on the EVM lane, the cash on the Native lane, and one
-          atomic transaction through the CrossVM bridge settles both. Built so that a stolen classical key moves nothing, even after Q-Day.
-        </p>
-        <div className="pillars">
-          <div className="card">
-            <b>Sealed with ML-KEM-1024</b>
-            <p className="muted small">Bids are sealed in your browser to the issuer's registered key. A copy recorded today stays unreadable after Q-Day.</p>
-          </div>
-          <div className="card">
-            <b>Cash under ML-DSA-87</b>
-            <p className="muted small">Bid cash sits in a Native escrow that only moves with hybrid secp256k1 + ML-DSA-87 transactions.</p>
-          </div>
-          <div className="card">
-            <b>One transaction, two lanes</b>
-            <p className="muted small">Bonds are delivered on EVM while the escrow pays the issuer and refunds the rest. Either both happen or neither does.</p>
-          </div>
+    <div className="page">
+      <div className="page-head">
+        <span className="eyebrow">Auctions</span>
+        <h1>
+          Open for sealed bids.
+          <br />
+          <span className="accent">Settled in one transaction.</span>
+        </h1>
+      </div>
+
+      {auctions === null && <p className="quiet">Reading the EVM lane…</p>}
+
+      {auctions?.length === 0 && (
+        <div className="empty">
+          <Seal size={64} spin />
+          <h2>The first auction opens soon.</h2>
+          <p>
+            Once governance lists the escrow on the CrossVM bridge, a keeper opens a demo bond auction every few hours. Every one of them is
+            settled on chain, in one transaction across both lanes.
+          </p>
+        </div>
+      )}
+
+      {!!auctions?.length && (
+        <ol className="ledger">
+          {auctions.map((a) => {
+            const bidding = a.status === "open" && now < a.closeTime;
+            const settling = a.status === "open" && now >= a.closeTime && now < a.deadline;
+            return (
+              <li key={a.id}>
+                <a href={`#/a/${a.id}`}>
+                  <span className="no">No. {String(a.id).padStart(2, "0")}</span>
+                  <span className="what">
+                    <b>Sealbook Demo Bond 2027</b>
+                    <span>
+                      {a.supply.toString()} bonds · from {fmtQor(a.minPrice)}
+                    </span>
+                  </span>
+                  <span className={`state ${bidding ? "live" : a.status}`}>
+                    {bidding ? "Bidding open" : settling ? "Settling" : a.status === "settled" ? "Settled" : a.status === "expired" ? "Expired" : "Closed"}
+                  </span>
+                  <span className="figure">
+                    {bidding ? countdown(a.closeTime - now) : a.status === "settled" ? fmtQor(a.clearingPrice) : "—"}
+                    <small>{bidding ? "to close" : a.status === "settled" ? `${a.sold} sold` : ""}</small>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <section className="howto">
+        <div>
+          <span>01</span>
+          <p>
+            Install <b>QoreX</b> and switch it to Testnet.
+          </p>
+        </div>
+        <div>
+          <span>02</span>
+          <p>
+            Take free test QOR from the{" "}
+            <a href="https://dashboard.qorechain.io/faucet" target="_blank" rel="noreferrer">
+              faucet
+            </a>
+            .
+          </p>
+        </div>
+        <div>
+          <span>03</span>
+          <p>
+            Register your <b>ML-DSA-87</b> key in QoreX, once.
+          </p>
+        </div>
+        <div>
+          <span>04</span>
+          <p>Open an auction, seal a bid, and come back after close.</p>
         </div>
       </section>
-
-      <GetStarted />
-
-      <h2>Auctions</h2>
-      {auctions === null && <p className="muted">Loading from the EVM lane…</p>}
-      {auctions?.length === 0 && <p className="muted">No auctions yet.</p>}
-      <div className="list">
-        {auctions?.map((a) => (
-          <a key={a.id} className="card auction" href={`#/a/${a.id}`}>
-            <div className="row between">
-              <b>Auction {a.id}</b>
-              <span className={`pill ${a.status}`}>{a.status === "open" ? (now < a.closeTime ? "bidding open" : "closed") : a.status}</span>
-            </div>
-            <div className="muted small">
-              {a.supply.toString()} bonds · min {fmtQor(a.minPrice)} · {a.status === "settled" ? `cleared at ${fmtQor(a.clearingPrice)}, ${a.sold} sold` : `closes ${new Date(a.closeTime * 1000).toLocaleString()}`}
-            </div>
-          </a>
-        ))}
-      </div>
     </div>
   );
 }
@@ -75,6 +144,7 @@ export default function App() {
   const route = useRoute();
   const [wallet, setWallet] = useState<Connected | null>(null);
   const [err, setErr] = useState("");
+  const bridgeLive = useBridgeLive();
 
   async function onConnect() {
     setErr("");
@@ -95,44 +165,67 @@ export default function App() {
 
   if (isLanding) return <Landing wallet={wallet} onConnect={onConnect} connectError={err} />;
 
+  const tab = (h: string) => (route.startsWith(h) ? "on" : "");
+
   return (
-    <>
-      <header>
-        <a href="#/" className="brand">
-          Sealbook
+    <div className="app">
+      <nav className="l-nav app-nav">
+        <a href="#/" className="l-brand">
+          <Seal size={20} /> Sealbook
         </a>
-        <nav>
-          <a href="#/app">Auctions</a>
-          <a href="#/me">My bonds</a>
-          <a href="#/drill">Q-Day drill</a>
-          <a href="#/verify">Verify</a>
-          <a href={REPO} target="_blank" rel="noreferrer">
-            Code
+        <div className="l-links">
+          <a href="#/app" className={tab("#/app") || (auctionId ? "on" : "")}>
+            Auctions
           </a>
-        </nav>
-        <div>
-          {wallet ? (
-            <span className={`pill ${wallet.pqRegistered ? "settled" : "expired"}`} title={wallet.address}>
-              {short(wallet.address, 6)} · {wallet.pqRegistered ? "ML-DSA-87 ✓" : "no PQ key"}
-            </span>
-          ) : (
-            <button onClick={onConnect} title={qorexAvailable() ? "" : "QoreX not detected"}>
-              Connect QoreX
-            </button>
-          )}
+          <a href="#/me" className={tab("#/me")}>
+            My bonds
+          </a>
+          <a href="#/drill" className={tab("#/drill")}>
+            Q-Day drill
+          </a>
+          <a href="#/verify" className={tab("#/verify")}>
+            Verify
+          </a>
         </div>
-      </header>
-      {err && <p className="error banner">{err}</p>}
-      {!DEPLOYMENT.escrow && (
-        <p className="banner">
-          Testnet status: the EVM contracts are live; the Native escrow is going through governance (proposal 51), so bidding opens once it is
-          stored and allowlisted.
-        </p>
+        {wallet ? (
+          <span className="pill-btn ghost sm connected" title={wallet.address}>
+            <i className="dot-live" /> {short(wallet.address, 5)}
+            <span className={wallet.pqRegistered ? "pq ok" : "pq"}>{wallet.pqRegistered ? "ML-DSA-87" : "no PQ key"}</span>
+          </span>
+        ) : (
+          <button className="pill-btn dark sm" onClick={onConnect} title={qorexAvailable() ? "" : "QoreX not detected"}>
+            Connect QoreX
+          </button>
+        )}
+      </nav>
+      {(err || bridgeLive === false) && (
+        <div className="notice">
+          {err ? <span className="bad">{err}</span> : <span>Settlement opens once governance lists the escrow on the CrossVM bridge (proposal 53).</span>}
+        </div>
       )}
-      <main>{route.startsWith("#/verify") ? <VerifyPage /> : route.startsWith("#/me") ? <MyPage wallet={wallet} /> : route.startsWith("#/drill") ? <DrillPage /> : auctionId ? <AuctionPage id={Number(auctionId)} wallet={wallet} /> : <Home />}</main>
-      <footer className="muted small">
-        Sealbook · qorechain-diana testnet only · test tokens have no value · <a href={REPO}>source (MIT)</a>
+      <main className="app-main">
+        {route.startsWith("#/verify") ? (
+          <VerifyPage />
+        ) : route.startsWith("#/me") ? (
+          <MyPage wallet={wallet} />
+        ) : route.startsWith("#/drill") ? (
+          <DrillPage />
+        ) : auctionId ? (
+          <AuctionPage id={Number(auctionId)} wallet={wallet} />
+        ) : (
+          <Home />
+        )}
+      </main>
+      <footer className="l-foot">
+        <span>
+          <Seal size={14} /> Sealbook · qorechain-diana testnet · test tokens have no value
+        </span>
+        <span>
+          <a href="https://github.com/Milliebanned/sealbook" target="_blank" rel="noreferrer">
+            Source (MIT)
+          </a>
+        </span>
       </footer>
-    </>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { createPublicClient, defineChain, http, parseAbi } from "viem";
+import { parseAddress } from "@qorechain/qoresign";
 import { DEPLOYMENT, NET } from "./config";
 
 export const diana = defineChain({
@@ -130,24 +131,60 @@ export async function evmAuction(id: number): Promise<EvmAuction> {
   };
 }
 
+/**
+ * QoreChain's REST API sends no CORS headers, so a page cannot read the Native
+ * lane directly. The keeper publishes state.json with the site every 15
+ * minutes; each value names the REST URL it came from.
+ */
+export interface Snapshot {
+  at: string;
+  escrow: string | null;
+  bridge: { listed: boolean; pin: { code_id: string; history_len: string } | null };
+  code: { id: string; dataHash: string } | null;
+  contract: { admin: string; codeId: string; label: string } | null;
+  config: { controller: string; denom: string } | null;
+  issuerKem: { registered: boolean };
+  auctions: Record<string, { auction: NativeAuction; bids: NativeBid[] }>;
+  sources: Record<string, string>;
+}
+
+let snap: Promise<Snapshot | null> | null = null;
+export function snapshot(): Promise<Snapshot | null> {
+  snap ??= fetch(`./state.json?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" })
+    .then((r) => (r.ok ? (r.json() as Promise<Snapshot>) : null))
+    .catch(() => null);
+  return snap;
+}
+
 export async function nativeAuction(id: number): Promise<NativeAuction | null> {
-  if (!DEPLOYMENT.escrow) return null;
-  try {
-    return await querySmart<NativeAuction>(DEPLOYMENT.escrow, { auction: { auction_id: id } });
-  } catch {
-    return null;
-  }
+  return (await snapshot())?.auctions[id]?.auction ?? null;
 }
 
 export async function nativeBids(id: number): Promise<NativeBid[]> {
-  if (!DEPLOYMENT.escrow) return [];
-  const r = await querySmart<{ bids: NativeBid[] }>(DEPLOYMENT.escrow, { bids: { auction_id: id, limit: 40 } });
-  return r.bids;
+  return (await snapshot())?.auctions[id]?.bids ?? [];
 }
 
+/** QOR balance, read on the EVM lane (same account, 18 decimals there, 6 natively). */
 export async function balance(address: string): Promise<bigint> {
-  const b = await rest<{ balance?: { amount: string } }>(`/cosmos/bank/v1beta1/balances/${address}/by_denom?denom=${NET.denom}`);
-  return BigInt(b?.balance?.amount ?? "0");
+  const wei = await evm.getBalance({ address: parseAddress(address).hex as `0x${string}` });
+  return wei / 1_000_000_000_000n;
+}
+
+const KEY_STATUS_ABI = parseAbi(["function pqcKeyStatus(address account) view returns (bool registered, uint8 algorithmId, bytes pubkey, bool possessionProven)"]);
+
+/** The account's ML-DSA-87 key status, from the pqcKeyStatus precompile. */
+export async function pqKeyStatus(address: string): Promise<{ registered: boolean; proven: boolean }> {
+  try {
+    const [registered, , , proven] = await evm.readContract({
+      address: "0x0000000000000000000000000000000000000a02",
+      abi: KEY_STATUS_ABI,
+      functionName: "pqcKeyStatus",
+      args: [parseAddress(address).hex as `0x${string}`],
+    });
+    return { registered, proven };
+  } catch {
+    return { registered: false, proven: false };
+  }
 }
 
 export async function bondInfo(bond: `0x${string}`) {

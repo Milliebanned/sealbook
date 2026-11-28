@@ -7,6 +7,8 @@ import type { SealedBid } from "./seal";
 const KEY = "sealbook:my-bids:v1";
 
 export interface MyBid extends SealedBid {
+  /** Matches the bid on chain, so its id can be found later. */
+  commitment?: string;
   bidId?: number;
   txHash?: string;
   lockedUqor: string;
