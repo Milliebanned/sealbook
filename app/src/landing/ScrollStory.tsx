@@ -68,6 +68,75 @@ function labelTexture(text: string, color: string) {
   return t;
 }
 
+
+const LIQUID_FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform float uTime;
+uniform float uAspect;
+uniform float uIntensity;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1,0)), u.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), u.x), u.y);
+}
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; } return v; }
+void main(){
+  vec2 p = vUv * vec2(uAspect, 1.0);
+  float t = uTime * 0.05;
+  vec2 q = vec2(fbm(p * 1.4 + t), fbm(p * 1.4 - t + 4.3));
+  vec2 w = vec2(fbm(p * 1.7 + 3.0 * q + vec2(1.7, 9.2) + t * 1.3), fbm(p * 1.7 + 3.0 * q + vec2(8.3, 2.8) - t));
+  float f = fbm(p * 1.2 + 3.4 * w);
+  vec3 deep = vec3(0.02, 0.17, 0.18);
+  vec3 teal = vec3(0.10, 0.45, 0.45);
+  vec3 cyan = vec3(0.0, 0.76, 0.86);
+  vec3 mint = vec3(0.62, 1.0, 0.86);
+  vec3 col = mix(deep, teal, smoothstep(0.2, 0.55, f));
+  col = mix(col, cyan, smoothstep(0.5, 0.78, f + 0.15 * w.x));
+  col = mix(col, mint, smoothstep(0.72, 0.95, f + 0.25 * w.y) * 0.85);
+  // a soft vignette keeps the middle bright for the objects
+  float v = smoothstep(1.25, 0.25, distance(vUv, vec2(0.5, 0.55)));
+  col *= mix(0.55, 1.08, v);
+  gl_FragColor = vec4(mix(vec3(1.0), col, uIntensity), 1.0);
+}`;
+
+/** A glow that hugs an object's silhouette: additive fresnel on a slightly larger shell. */
+function rimMaterial(color: number, power = 2.2, strength = 1.2) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uStrength: { value: strength }, uAlpha: { value: 1 } },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uPower; uniform float uStrength; uniform float uAlpha; varying vec3 vN; varying vec3 vV;
+      void main(){ float f = pow(1.0 - abs(dot(vN, vV)), uPower) * uStrength; gl_FragColor = vec4(uColor * f, f * uAlpha); }`,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+}
+
+function glowShell(mesh: THREE.Mesh, color: number, grow = 1.06, power = 2.2, strength = 1.2) {
+  const shell = new THREE.Mesh(mesh.geometry, rimMaterial(color, power, strength));
+  shell.scale.setScalar(grow);
+  mesh.add(shell);
+  return shell;
+}
+
+/** A soft round shadow to set objects onto the glass. */
+function softShadow(size: number) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, "rgba(0,30,30,0.55)");
+  grad.addColorStop(1, "rgba(0,30,30,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size * 0.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+
 export function ScrollStory() {
   const section = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
@@ -89,7 +158,7 @@ export function ScrollStory() {
     }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.15;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
 
@@ -108,6 +177,18 @@ export function ScrollStory() {
     scene.environment = pmrem.fromScene(room, 0.03).texture;
     scene.environmentIntensity = 1.35;
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    const liquidMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uAspect: { value: 1 }, uIntensity: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: LIQUID_FRAG,
+      depthWrite: false,
+    });
+    const BACK = 60;
+    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), liquidMat);
+    backdrop.position.z = -BACK;
+    backdrop.renderOrder = -1;
+    camera.add(backdrop);
+    scene.add(camera);
     scene.add(new THREE.HemisphereLight(0xffffff, 0xdff5ef, 0.9));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(3, 6, 5);
@@ -117,11 +198,11 @@ export function ScrollStory() {
     const chrome = new THREE.MeshPhysicalMaterial({ color: 0xf4fbfa, metalness: 1, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.9, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 700] });
     const paper = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.18 });
     const paperIn = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.1, side: THREE.DoubleSide });
-    const qor = new THREE.MeshPhysicalMaterial({ color: 0x8fe3cf, metalness: 0.9, roughness: 0.22, clearcoat: 0.6 });
-    const bondMat = new THREE.MeshPhysicalMaterial({ color: 0xb7adff, metalness: 0.6, roughness: 0.25, clearcoat: 1 });
+    const qor = new THREE.MeshPhysicalMaterial({ color: 0xa8fff0, metalness: 1, roughness: 0.12, clearcoat: 1, emissive: 0x1a6f66, emissiveIntensity: 0.35 });
+    const bondMat = new THREE.MeshPhysicalMaterial({ color: 0xc9c0ff, metalness: 0.7, roughness: 0.15, clearcoat: 1, emissive: 0x3b2fb0, emissiveIntensity: 0.35 });
     const brass = new THREE.MeshPhysicalMaterial({ color: 0xc19a5b, metalness: 1, roughness: 0.32 });
     const glass = (tint: number) =>
-      new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0, roughness: 0.18, transmission: 0.92, thickness: 0.6, ior: 1.35, transparent: true, opacity: 0 });
+      new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0, roughness: 0.06, transmission: 1, thickness: 1.2, ior: 1.45, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.35, transparent: true, opacity: 0 });
 
     // ---------------------------------------------------------- the bid card and its envelope
     const card = new THREE.Mesh(
@@ -181,7 +262,7 @@ export function ScrollStory() {
     });
     const arcGroup = new THREE.Group();
     arcs.forEach((a) => arcGroup.add(a));
-    const clockMat = new THREE.MeshBasicMaterial({ color: 0x46a39a, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    const clockMat = new THREE.MeshBasicMaterial({ color: 0x9bfed8, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
     let clock = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.6, 96, 1, 0, 0.001), clockMat);
     let clockAt = -1;
 
@@ -204,6 +285,19 @@ export function ScrollStory() {
       return m;
     });
 
+    glowShell(card, 0xbfffee, 1.04, 2.6, 1.0);
+    glowShell(back, 0xbfffee, 1.04, 2.4, 1.1);
+    glowShell(front, 0xffffff, 1.03, 3.0, 0.6);
+    glowShell(seal, 0x9bfed8, 1.12, 1.8, 1.4);
+    coins.forEach((c) => glowShell(c, 0x6ff7e2, 1.12, 2.0, 0.9));
+    bonds.forEach((b) => glowShell(b, 0xb3a6ff, 1.1, 2.0, 1.0));
+    arcs.forEach((a) => glowShell(a, 0x9bfed8, 1.25, 1.6, 1.3));
+    glowShell(bow, 0xffd58a, 1.15, 2.0, 0.9);
+    const envShadow = softShadow(3.2);
+    const coinShadow = softShadow(3.0);
+    native.add(envShadow, coinShadow);
+    beam.material = new THREE.MeshBasicMaterial({ color: 0x9bfed8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+
     scene.add(card, envelope, seal, native, evm, beam, arcGroup, clock, key, ...coins, ...bonds, ...shards);
 
     // ---------------------------------------------------------- layout
@@ -215,6 +309,9 @@ export function ScrollStory() {
       narrow = w / h < 0.9;
       camera.fov = narrow ? 48 : 32;
       camera.updateProjectionMatrix();
+      const bh = 2 * BACK * Math.tan((camera.fov * Math.PI) / 360);
+      backdrop.scale.set(bh * camera.aspect * 1.02, bh * 1.02, 1);
+      liquidMat.uniforms.uAspect.value = camera.aspect;
     };
     resize();
     addEventListener("resize", resize);
@@ -242,6 +339,9 @@ export function ScrollStory() {
       const shatter = seg(p, 0.82, 0.9);
       // Chapter 6: rest.
       const rest = ease(seg(p, 0.9, 0.96));
+
+      liquidMat.uniforms.uTime.value = idle;
+      liquidMat.uniforms.uIntensity.value = ease(seg(p, 0.0, 0.05));
 
       // camera: front, then above the lanes, then front again
       const above = ease(seg(p, 0.19, 0.27)) * (1 - ease(seg(p, 0.73, 0.78)));
@@ -311,6 +411,11 @@ export function ScrollStory() {
       evm.visible = em.opacity > 0.01;
       native.position.set(0, mix(-1.5, 0, ease(seg(p, 0.18, 0.26))), 0);
       evm.position.set(0, mix(4.5, 2.6, up), 0);
+
+      envShadow.position.set(envBase.x, 0.05, envBase.z);
+      (envShadow.material as THREE.MeshBasicMaterial).opacity = land;
+      coinShadow.position.set(mix(0.9, -2.5, cross), 0.05, mix(-0.1, -1.2, cross));
+      (coinShadow.material as THREE.MeshBasicMaterial).opacity = ease(seg(p, 0.27, 0.33));
 
       // coins drop next to the envelope, then slide to the issuer on the crossing
       coins.forEach((c, i) => {
