@@ -1,29 +1,107 @@
 # Sealbook
 
-**Bonds sold by sealed bid, settled atomically across two virtual machines, and safe after Q-Day.**
+**Bonds sold by sealed bid, settled across two virtual machines in one transaction. A stolen classical key moves nothing.**
 
-Sealbook is a sealed-bid issuance desk for tokenized bonds on QoreChain, built for the Build Before Q-Day Developer Fest (Cross-VM track).
+Sealbook is a sealed-bid issuance desk for tokenized bonds on QoreChain, built for the Build Before Q-Day Developer Fest (**Cross-VM** track).
 
-- **The bond lives on the EVM lane.** `QBond` is a token that only accounts with a registered ML-DSA-87 key can hold.
-- **The cash lives on the Native lane.** Bidders lock QOR in `sealbook-escrow`, a CosmWasm contract. They do it with ordinary Native transactions, which QoreChain only accepts with a hybrid secp256k1 + ML-DSA-87 signature.
-- **Bids are sealed** with ML-KEM-1024 (QoreSeal) to the issuer's key registered on chain, so a copy recorded today cannot be read after Q-Day.
-- **One transaction settles both lanes.** `SealbookHouse` (Solidity) calls the escrow through the CrossVM bridge (`0x…0901`). The escrow opens every bid against its commitment, computes a uniform clearing price, pays the issuer and refunds the rest. In the same transaction the EVM side delivers the bonds. If either side fails, neither changes.
-- **A stolen classical key moves nothing.** Bonds only go to the bidders' own accounts, and cash only to the issuer payout fixed at creation or back to the bidder. Anyone may trigger settlement.
+- **Live app:** https://milliebanned.github.io/sealbook/ (qorechain-diana testnet, QoreX wallet)
+- **Verify it yourself, no wallet:** https://milliebanned.github.io/sealbook/#/verify
+- **Q-Day drill, attack log:** https://milliebanned.github.io/sealbook/#/drill
 
-> Status: in active development for the fest (deadline 2 Dec 2026). Testnet `qorechain-diana` only.
+## Judge it in five minutes
 
-## Layout
+1. Open the **Verify** page. Every line is read live from the chain:
+   - the escrow code on chain is the reproducible build of `native/`
+   - the escrow has no admin
+   - its only controller is SealbookHouse
+   - it is on the CrossVM bridge allowlist
+   - the bond refuses holders without an ML-DSA-87 key
+2. Open the **Q-Day drill** page. We published the classical key of a funded account; seven attacks with that key alone all failed. The answers are the chain's own error codes.
+3. Open an auction. The EVM lane and the Native lane sit side by side, and each settled auction shows the one transaction that moved both.
+4. Read the transactions in [`deployments/diana.json`](deployments/diana.json). Every address and hash is there.
+
+## The problem
+
+When an asset and its payment live on different ledgers, settlement is either trusted (one side delivers first) or slow. On QoreChain the two lanes also have different security:
+
+- every **Native** transaction must carry a hybrid secp256k1 + ML-DSA-87 signature
+- the **EVM** lane is classical inside a window that only an ML-DSA-87 signature can open
+
+Sealed-bid issuance adds a second problem: bids recorded today must stay unreadable after Q-Day.
+
+## How Sealbook works
+
+```
+   EVM lane                                       Native lane (CosmWasm)
+ ┌──────────────────────┐   CrossVM bridge     ┌─────────────────────────────┐
+ │ QBond                │   0x…0901, one tx    │ sealbook-escrow (code 867)  │
+ │  holders need an     │                      │  bid cash, locked by hybrid │
+ │  ML-DSA-87 key       │                      │  secp256k1 + ML-DSA-87 txs  │
+ │                      │  finalize(openings)  │                             │
+ │ SealbookHouse ───────┼─────────────────────►│  check every opening        │
+ │  holds the bonds     │                      │  uniform clearing price     │
+ │  delivers to winners │◄─────────────────────┼─ pay issuer, refund the rest│
+ │  returns the unsold  │  winners + quantities│  reply: price, winners      │
+ └──────────────────────┘                      └─────────────────────────────┘
+ ┌──────────────────────┐
+ │ SealbookKeys         │  per-auction ML-KEM-1024 key, seed split 2-of-3,
+ │                      │  shares released only after close (chain clock)
+ └──────────────────────┘
+```
+
+1. **Issue.** The issuer creates an auction on SealbookHouse. One EVM transaction locks the bonds and opens the auction in the Native escrow through the bridge.
+2. **Seal the key.** A fresh ML-KEM-1024 + X25519 key is published for the auction. Its 32-byte seed is split 2-of-3 with an audited Shamir library; each share is sealed with QoreSeal to a key holder's registered ML-KEM-1024 key. The seed is never stored.
+3. **Bid.** In the browser, the bidder seals `{price, qty, salt}` to the auction key and computes a SHA-256 commitment. The binding: `sealbook.bid.v1`, the escrow, the auction, the bidder, price, quantity and salt. QoreX then signs a Native transaction that locks the cash and stores the envelope and the commitment. Over-locking hides the size of a bid.
+4. **Close.** SealbookKeys accepts a key holder's share only after the chain's clock passes the close, and only if it matches its committed hash. Once two shares are out, anyone can rebuild the key, open every envelope and check it against its commitment.
+5. **Settle, one transaction.** SealbookHouse calls `finalize` on the escrow through the bridge:
+   - The escrow checks every opening and computes a uniform clearing price (price-time priority).
+   - It pays the issuer and refunds every bidder the difference.
+   - It replies with the winners. In the same transaction SealbookHouse delivers their bonds and returns the unsold ones.
+   - If either side fails, neither changes. Anyone may call it, because nothing can be redirected.
+6. **Safety valves.**
+   - A bidder can reveal their own bid after close, so it cannot be dropped as "unreadable".
+   - If nobody settles by the deadline, every bidder reclaims their cash on the Native lane and the issuer gets the bonds back.
+
+## Why a stolen classical key moves nothing
+
+| The attacker holds the classical key and tries to… | What stops it |
+|---|---|
+| move the account's QOR or bid cash | every Native transaction from an account with a registered ML-DSA-87 key must carry the hybrid signature |
+| open an EVM window, or send on the EVM lane | a window can only be opened with the ML-DSA-87 signature; without one the EVM lane refuses the account |
+| replace the ML-DSA-87 key | key maintenance from a keyed account needs its hybrid signature |
+| redirect a settlement | bonds only go to each bidder's own 20-byte account; cash only to the issuer payout fixed at creation or back to the bidder |
+| read bids early | bids are sealed to a key that two of three holders release only after close; ML-KEM-1024 keeps recorded copies unreadable after Q-Day |
+| hold or receive bonds without a PQ key | QBond checks `pqcKeyStatus` on every transfer and fails closed |
+
+The [Q-Day drill](drill/VICTIM.md) proves the first four on chain, every six hours, with a published key.
+
+## What runs where
 
 | Path | What |
 |---|---|
-| `native/` | `sealbook-escrow`, the CosmWasm escrow (Rust) |
-| `evm/` | `SealbookHouse` and `QBond` (Solidity, Foundry) |
-| `scripts/` | Testnet tooling: accounts, deployment, governance proposals and the auction flow (TypeScript) |
-| `deployments/diana.json` | Public addresses and transaction hashes of the testnet deployment |
+| `native/` | `sealbook-escrow`, CosmWasm (Rust). Locks bid cash, checks commitments, allocates at a uniform price, pays and refunds. No admin. |
+| `evm/src/SealbookHouse.sol` | Opens and settles auctions through the bridge; delivers bonds. |
+| `evm/src/SealbookKeys.sol` | Per-auction sealing key, share commitments, release only after close. |
+| `evm/src/QBond.sol` | Bond token; only accounts with an ML-DSA-87 key can hold it. |
+| `app/` | The web app (React). Bids sealed in the browser and signed by QoreX; both lanes side by side; verify and drill pages. |
+| `scripts/` | Testnet tooling: accounts, deployment, governance proposals, the keeper and the Q-Day drill. |
+| `.github/workflows/keeper.yml` | Every 15 minutes: opens a demo auction when none is taking bids, releases shares after close, settles. |
+
+## On chain (qorechain-diana)
+
+| | |
+|---|---|
+| sealbook-escrow | `qor1ju47mu5g9dqv6f0l69u63m6ent8cev5xhaeza2zg3zhqc98jz60q33snch` (code 867, no admin) |
+| SealbookHouse | `0x93d3990b50329e1033810ab0691ce8a505baee52` |
+| SealbookKeys | `0xa33735e826b56057c9385d898dc0e89ada48eea0` |
+| QBond | `0x3f4970ec7ee3b3fd4e1ab91c67bfe52f243d819b` |
+| Governance | proposal 51 (store code, passed), proposal 52 (bridge allowlist with pin) |
+
+Every deployment and settlement transaction is listed in [`deployments/diana.json`](deployments/diana.json).
 
 ## Verify the Native contract build
 
-The escrow is stored on chain by governance, so anyone can check that the stored code is this source:
+The escrow was stored by governance, so anyone can check that the stored code is this source:
 
 ```bash
 cd native
@@ -35,19 +113,52 @@ cat artifacts/checksums.txt
 # b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661  sealbook_escrow.wasm
 ```
 
-Built on Apple Silicon with the arm64 optimizer image. The x86 image gives a different checksum.
+Compare with `GET /cosmwasm/wasm/v1/code/867` (`data_hash`). Built on Apple Silicon with the arm64 image; the x86 image gives a different checksum.
 
 ## Tests
 
 ```bash
-(cd native && cargo test)        # escrow: auctions, refunds, deadlines, cross-language conformance
-(cd evm && forge test)           # SealbookHouse, QBond, conformance with the escrow
-(cd scripts && npm test)         # bid commitment, byte for byte with the escrow
+(cd native && cargo test)      # 26: auctions with real bank balances, refunds, deadlines, self-reveal, conformance
+(cd evm && forge test)         # 28: SealbookHouse, SealbookKeys, QBond, conformance with the escrow
+(cd scripts && npm test)       # 7: commitment vector, 2-of-3 key rebuild, envelope binding
 ```
+
+The two lanes are written in two languages, so conformance tests pin the boundary:
+- Rust parses the exact JSON that Solidity sends.
+- Solidity decodes the exact bytes that Rust replies with.
+- Rust, the scripts and the browser all compute the same commitment vector. The web app refuses to bid if this browser does not.
+
+## Run it yourself
+
+```bash
+cd scripts && npm install
+npm run sb -- help                      # every command
+npm run sb -- account new alice         # test-only keys in ~/.config/sealbook
+npm run sb -- register alice            # ML-DSA-87 key with proof of possession
+npm run sb -- bid alice <auction> <price uqor> <qty>
+npm run keeper                          # one keeper pass
+npm run drill                           # the Q-Day drill
+```
+
+```bash
+cd app && npm install && npm run dev    # the web app
+```
+
+## Honest limits
+
+- **Testnet only.** Cross-VM calls are paused on mainnet, and the PQC precompiles are not active there yet.
+- **The 2-of-3 key holders are separate accounts run by the Sealbook team in this demo.** In production they would be independent parties. The setup is trusted: the dealer generates the seed and must discard it, which the script does in memory.
+- **QoreX cannot sign EVM transactions from a page yet,** so auctions are opened and settled by the keeper or the CLI. Bidding, self-reveal and reclaim are done in the browser with QoreX.
+- **Demo auctions are seeded with two demo bidders (alice and bob)** so every visitor sees a real settlement. They are listed as such in `deployments/diana.json`.
+- At most 40 bids per auction, to bound settlement gas.
 
 ## Credits
 
-Built on the QoreChain open-source kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal` and `@qorechain/qoresign`. The cross-VM call pattern follows the QoreChain Build Before Q-Day Workshop 3 example. Also uses CosmWasm (`cosmwasm-std`, `cw-storage-plus`, `cw-multi-test`), Foundry (`forge-std`), viem and cosmjs.
+Built on the QoreChain open-source kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/qoresign` and `@qorechain/qorex-types`. The cross-VM call pattern follows the QoreChain Build Before Q-Day Workshop 3 example. Also uses:
+- CosmWasm (`cosmwasm-std`, `cw-storage-plus`, `cw-multi-test`)
+- Foundry (`forge-std`)
+- `shamir-secret-sharing` by Privy, audited by Cure53 and Zellic
+- viem, cosmjs, React and Vite
 
 ## Licence
 
