@@ -44,10 +44,21 @@ export async function createAccount(name: string): Promise<Account> {
   return loadAccount(name);
 }
 
+/** In CI the keeper gets test-only mnemonics from secrets, e.g. SEALBOOK_MNEMONIC_ISSUER. */
+function fromEnv(name: string): SavedAccount | undefined {
+  const m = process.env[`SEALBOOK_MNEMONIC_${name.toUpperCase().replace(/-/g, "_")}`]?.trim();
+  return m ? { mnemonic: m, kemIndex: 0 } : undefined;
+}
+
+export function hasAccount(name: string): boolean {
+  return !!fromEnv(name) || fs.existsSync(file(name));
+}
+
 export async function loadAccount(name: string): Promise<Account> {
   const f = file(name);
-  if (!fs.existsSync(f)) throw new Error(`no account "${name}": create it with  npm run sb -- account new ${name}`);
-  const saved = JSON.parse(fs.readFileSync(f, "utf8")) as SavedAccount;
+  const env = fromEnv(name);
+  if (!env && !fs.existsSync(f)) throw new Error(`no account "${name}": create it with  npm run sb -- account new ${name}`);
+  const saved = env ?? (JSON.parse(fs.readFileSync(f, "utf8")) as SavedAccount);
   const unified = await deriveUnifiedAccount(saved.mnemonic, 0);
   const classical = deriveClassicalKey({ mnemonic: saved.mnemonic, type: "eth_secp256k1" });
   const pq = deriveCanonicalPqKey({ mnemonic: saved.mnemonic, address: unified.cosmos });

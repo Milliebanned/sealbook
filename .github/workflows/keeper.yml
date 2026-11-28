@@ -1,0 +1,40 @@
+name: keeper
+
+# One pass every 15 minutes: open a demo auction when none is taking bids,
+# release key shares after close, settle both lanes, return unsold bonds.
+# Testnet (qorechain-diana) only; the mnemonics are test-only accounts.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge build
+        working-directory: evm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+      - run: npm ci
+        working-directory: scripts
+      - run: npm run keeper
+        working-directory: scripts
+        env:
+          SEALBOOK_MNEMONIC_ISSUER: ${{ secrets.SEALBOOK_MNEMONIC_ISSUER }}
+          SEALBOOK_MNEMONIC_OPERATOR: ${{ secrets.SEALBOOK_MNEMONIC_OPERATOR }}
+          SEALBOOK_MNEMONIC_WARDEN: ${{ secrets.SEALBOOK_MNEMONIC_WARDEN }}
+          SEALBOOK_MNEMONIC_ALICE: ${{ secrets.SEALBOOK_MNEMONIC_ALICE }}
+          SEALBOOK_MNEMONIC_BOB: ${{ secrets.SEALBOOK_MNEMONIC_BOB }}

@@ -5,6 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { toQorAddress } from "@qorechain/evm";
 import { fetchPqcStatus } from "@qorechain/sdk";
 import type { Hex } from "viem";
@@ -51,7 +52,7 @@ function saveOwnBid(name: string, bid: SealedBid, bidId: string) {
 
 // ------------------------------------------------------------------- commands
 
-const commands: Record<string, (args: string[]) => Promise<void>> = {
+export const commands: Record<string, (args: string[]) => Promise<void>> = {
   async help() {
     console.log(`Sealbook on ${NET.chainId}. Commands:
 
@@ -409,14 +410,17 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
   },
 };
 
-const [cmd = "help", ...rest] = process.argv.slice(2);
-const run = commands[cmd];
-if (!run) {
-  console.error(`unknown command "${cmd}"; try: npm run sb -- help`);
-  process.exit(1);
+// Run as a command only when started directly (the keeper imports the commands).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [cmd = "help", ...rest] = process.argv.slice(2);
+  const run = commands[cmd];
+  if (!run) {
+    console.error(`unknown command "${cmd}"; try: npm run sb -- help`);
+    process.exit(1);
+  }
+  run(rest).catch((e: unknown) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exitCode = 1;
+  });
 }
-run(rest).catch((e: unknown) => {
-  console.error(e instanceof Error ? e.message : e);
-  process.exitCode = 1;
-});
 
