@@ -80,7 +80,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
 
   return (
     <div>
-      <a href="#/" className="muted">
+      <a href="#/app" className="muted">
         ← All auctions
       </a>
       <h2>

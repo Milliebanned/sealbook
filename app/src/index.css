@@ -89,3 +89,5 @@ th { color: var(--muted); font-weight: 500; }
 }
 .guide { padding-left: 20px; line-height: 1.7; }
 .guide li { margin: 4px 0; }
+body.on-landing { background: #fff; }
+:root:has(body.on-landing) { background: #fff; color-scheme: light; }

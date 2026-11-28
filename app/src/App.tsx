@@ -3,6 +3,8 @@ import { AuctionPage } from "./components/AuctionPage";
 import { VerifyPage } from "./components/VerifyPage";
 import { GetStarted, MyPage } from "./components/MyPage";
 import { DrillPage } from "./components/DrillPage";
+import { Landing } from "./landing/Landing";
+import "./landing/landing.css";
 import { evmAuctions, type EvmAuction } from "./lib/chain";
 import { DEPLOYMENT, REPO, fmtQor, short } from "./lib/config";
 import { connect, qorexAvailable, type Connected } from "./lib/wallet";
@@ -84,6 +86,14 @@ export default function App() {
   }
 
   const auctionId = route.match(/^#\/a\/(\d+)/)?.[1];
+  const isLanding = route === "#/" || route === "#" || route === "";
+
+  useEffect(() => {
+    document.body.classList.toggle("on-landing", isLanding);
+    if (!route.startsWith("#/a/")) scrollTo({ top: 0 });
+  }, [isLanding, route]);
+
+  if (isLanding) return <Landing wallet={wallet} onConnect={onConnect} connectError={err} />;
 
   return (
     <>
@@ -92,7 +102,7 @@ export default function App() {
           Sealbook
         </a>
         <nav>
-          <a href="#/">Auctions</a>
+          <a href="#/app">Auctions</a>
           <a href="#/me">My bonds</a>
           <a href="#/drill">Q-Day drill</a>
           <a href="#/verify">Verify</a>
