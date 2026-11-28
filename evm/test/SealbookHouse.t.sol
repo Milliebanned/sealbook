@@ -4,6 +4,9 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {SealbookHouse} from "../src/SealbookHouse.sol";
 import {QBond} from "../src/QBond.sol";
+import {QoreChainHybridHolderGuard} from "@qorechain/asset-kit/guard/QoreChainHybridHolderGuard.sol";
+import {IHolderEligibility} from "@qorechain/asset-kit/interfaces/IHolderEligibility.sol";
+
 
 /// Stand-in for the CrossVM bridge (Foundry has no QoreChain precompiles).
 /// It records each call and answers with the reply the test queued, or
@@ -53,7 +56,7 @@ contract FakeKeyStatus {
     }
 
     function pqcKeyStatus(address a) external view returns (bool, uint8, bytes memory, bool) {
-        return (has[a], has[a] ? 3 : 0, has[a] ? new bytes(2592) : new bytes(0), has[a]);
+        return (has[a], has[a] ? 1 : 0, has[a] ? new bytes(2592) : new bytes(0), has[a]);
     }
 }
 
@@ -83,10 +86,11 @@ contract SealbookHouseTest is Test {
 
         house = new SealbookHouse();
         house.bindNativeEscrow(ESCROW);
-        address[] memory custodians = new address[](1);
-        custodians[0] = address(house);
+        QoreChainHybridHolderGuard guard = new QoreChainHybridHolderGuard(issuer);
         vm.prank(issuer);
-        bond = new QBond("Sealbook Test Bond 2027", "TTB27", 1_000, 100_000_000, 1_830_000_000, custodians);
+        guard.setExempt(address(house), true, "auction house holds bonds during auctions");
+        vm.prank(issuer);
+        bond = new QBond("Sealbook Test Bond 2027", "TTB27", 1_000, 100_000_000, 1_830_000_000, IHolderEligibility(address(guard)));
         vm.prank(issuer);
         bond.approve(address(house), type(uint256).max);
     }
@@ -335,9 +339,10 @@ contract SealbookHouseTest is Test {
     }
 
     function test_issuerWithoutAKeyCannotIssue() public {
+        IHolderEligibility g = IHolderEligibility(address(new QoreChainHybridHolderGuard(address(this))));
         vm.prank(address(0xBAD));
         vm.expectRevert(abi.encodeWithSelector(QBond.NoPostQuantumKey.selector, address(0xBAD)));
-        new QBond("x", "x", 1, 1, 1, new address[](0));
+        new QBond("x", "x", 1, 1, 1, g);
     }
 
     function testFuzz_jsonNumbersRoundTrip(uint128 supply, uint128 minPrice) public {

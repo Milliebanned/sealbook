@@ -5,6 +5,9 @@ import {Test} from "forge-std/Test.sol";
 import {SealbookHouse} from "../src/SealbookHouse.sol";
 import {SealbookKeys, ISealbookHouse} from "../src/SealbookKeys.sol";
 import {QBond} from "../src/QBond.sol";
+import {QoreChainHybridHolderGuard} from "@qorechain/asset-kit/guard/QoreChainHybridHolderGuard.sol";
+import {IHolderEligibility} from "@qorechain/asset-kit/interfaces/IHolderEligibility.sol";
+
 import {FakeBridge, FakeKeyStatus} from "./SealbookHouse.t.sol";
 
 contract SealbookKeysTest is Test {
@@ -28,10 +31,11 @@ contract SealbookKeysTest is Test {
         house = new SealbookHouse();
         house.bindNativeEscrow("qor1escrowescrowescrowescrowescrowescrowescrowescrowescrowe0");
         keys = new SealbookKeys(ISealbookHouse(address(house)));
-        address[] memory custodians = new address[](1);
-        custodians[0] = address(house);
+        QoreChainHybridHolderGuard guard = new QoreChainHybridHolderGuard(issuer);
+        vm.prank(issuer);
+        guard.setExempt(address(house), true, "auction house holds bonds during auctions");
         vm.startPrank(issuer);
-        bond = new QBond("Bond", "B", 100, 1, 1, custodians);
+        bond = new QBond("Bond", "B", 100, 1, 1, IHolderEligibility(address(guard)));
         bond.approve(address(house), 100);
         id = house.createAuction(address(bond), 100, 1, uint64(block.timestamp + 3600), uint64(block.timestamp + 7200), "qor1g3vqyeryyc3dwkw8hzvdxe4c0mmxdhvd7zx36g");
         vm.stopPrank();

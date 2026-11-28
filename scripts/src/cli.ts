@@ -172,6 +172,30 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
       console.log(`QBond ${bond.address}: ${supply} bonds of ${fmtQor(face)} face value, held only by post-quantum accounts`);
       return;
     }
+    if (pos[0] === "bond") {
+      // A bond whose holders are decided by the QoreChain Asset Kit's hybrid-holder guard.
+      const issuer = await loadAccount(opt.issuer ?? "issuer");
+      const house = need(d, "house", "run  deploy evm  first") as Hex;
+      await openWindow(issuer, { txs: 1, gas: 3_000_000n, blocks: 200 });
+      const guard = await deploy(issuer, "QoreChainHybridHolderGuard", [issuer.unified.evm]);
+      record(d, "deploy Asset Kit QoreChainHybridHolderGuard", guard.hash);
+      await openWindow(issuer, { txs: 1, gas: 300_000n, blocks: 200, targets: [guard.address] });
+      const ex = await write(issuer, "QoreChainHybridHolderGuard", guard.address, "setExempt", [house, true, "SealbookHouse holds bonds during auctions"], 300_000n);
+      record(d, "guard exempts SealbookHouse (recorded reason)", ex);
+      const supply = BigInt(opt.supply ?? "1000");
+      const face = BigInt(opt.face ?? "1") * QOR;
+      const maturity = BigInt(Math.floor(Date.now() / 1000) + 365 * 24 * 3600);
+      await openWindow(issuer, { txs: 1, gas: 5_000_000n, blocks: 200 });
+      const bond = await deploy(issuer, "QBond", ["Sealbook Demo Bond 2027", "SBD27", supply, face, maturity, guard.address]);
+      record(d, "deploy QBond (Asset Kit guard)", bond.hash);
+      await openWindow(issuer, { txs: 1, gas: 200_000n, blocks: 200, targets: [bond.address] });
+      record(d, "issuer approves SealbookHouse (QBond v2)", await write(issuer, "QBond", bond.address, "approve", [house, 2n ** 256n - 1n], 200_000n));
+      d.bond = bond.address;
+      (d as any).guard = guard.address;
+      saveDeployment(d);
+      console.log(`guard ${guard.address}, QBond ${bond.address}: ${supply} bonds, holders decided by the Asset Kit guard`);
+      return;
+    }
     if (pos[0] === "native") {
       const operator = await loadAccount(opt.operator ?? "operator");
       const codeId = BigInt(arg([opt["code-id"]], 0, "deploy native --code-id <id>"));

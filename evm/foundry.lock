@@ -4,5 +4,17 @@
       "name": "v1.17.0",
       "rev": "f3dae6e6ee381f25eb6a246f7da9b85c91a68219"
     }
+  },
+  "lib/openzeppelin-contracts": {
+    "tag": {
+      "name": "v5.1.0",
+      "rev": "69c8def5f222ff96f2b5beff05dfba996368aa79"
+    }
+  },
+  "lib/qorechain-asset-kit": {
+    "tag": {
+      "name": "v0.1.0",
+      "rev": "b6ce1c8189a87469cad747e4bd405c203e9ab385"
+    }
   }
 }

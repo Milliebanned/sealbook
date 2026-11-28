@@ -8,7 +8,11 @@
     "instantiate sealbook-escrow (no admin)": "86E4A349B05D44706D60F30CF284CC60778579EA6C020376CE02CC8872D61809",
     "bind escrow on SealbookHouse (one-time)": "0xc6f721e92e40d8a52b2cffd8822167a90b081e19369b0ad5b9dad1dc63b1189d",
     "governance proposal 52: allowlist the escrow on the bridge": "D045A7990224631FFEF0305EF244CA888D14771F2017AB045F8F0D8F13315DBA",
-    "deploy SealbookKeys (2-of-3 key release rule)": "0x3646c9f40f9d2c7b0b1275b74a1ceaa111bde831b35854edb36b3500d6a9fefa"
+    "deploy SealbookKeys (2-of-3 key release rule)": "0x3646c9f40f9d2c7b0b1275b74a1ceaa111bde831b35854edb36b3500d6a9fefa",
+    "deploy Asset Kit QoreChainHybridHolderGuard": "0x8c428101268c8560ff5a616193e32daa952767d9dcae72b47a933944bafa35cb",
+    "guard exempts SealbookHouse (recorded reason)": "0x77628c27ce8353586bb7e3964049be70833c7a0d4782c323237002b9735b373e",
+    "deploy QBond (Asset Kit guard)": "0x0800bbcd4b3b1e685e665f5342bde7bf23b97bd4edaef4b549edf46ebf2d2be3",
+    "issuer approves SealbookHouse (QBond v2)": "0xb4fa8e90ff26273f8e4452d3c1321b61ec8b575c61c49d1a975992d87c33762e"
   },
   "escrowCodeHash": "b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661",
   "issuer": "qor1pnsv95m0ed3r3frl66zs6kncc0pq2nkewwl5wn",
@@ -35,7 +39,7 @@
   },
   "house": "0x93d3990b50329e1033810ab0691ce8a505baee52",
   "houseQor": "qor1j0fejz6sx20pqvupp2cxj88g55zm4mjjds9cd6",
-  "bond": "0x3f4970ec7ee3b3fd4e1ab91c67bfe52f243d819b",
+  "bond": "0x4ab00fb40d81f6a9a20d2b8d6f2721d96dddf977",
   "escrowCodeId": "867",
   "escrow": "qor1ju47mu5g9dqv6f0l69u63m6ent8cev5xhaeza2zg3zhqc98jz60q33snch",
   "keys": "0xa33735e826b56057c9385d898dc0e89ada48eea0",
@@ -112,5 +116,6 @@
         }
       }
     }
-  }
+  },
+  "guard": "0xf40eb9552c5a20b0a01a3a3af276b5b3dbf09b3f"
 }

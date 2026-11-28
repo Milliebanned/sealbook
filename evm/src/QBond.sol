@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {PqcKeys} from "./PqcKeys.sol";
+import {IHolderEligibility} from "@qorechain/asset-kit/interfaces/IHolderEligibility.sol";
 
 /// @title QBond
-/// @notice A tokenized bond: one token is one bond (no decimals). It can only
-/// be held by accounts with a post-quantum key registered on QoreChain, so no
-/// bond ever sits in an account that a classical key alone controls.
-/// Contracts that must hold bonds (the auction house) are listed at deploy.
+/// @notice A tokenized bond: one token is one bond (no decimals). Who may
+/// hold it is decided by the QoreChain Asset Kit's QoreChainHybridHolderGuard:
+/// only accounts with a registered ML-DSA-87 key and a proof of possession,
+/// checked live through the pqcKeyStatus precompile and failing closed.
+/// Contracts that must hold bonds (the auction house) are exempted in the
+/// guard by its owner, the issuer, with a recorded reason.
 contract QBond {
     string public name;
     string public symbol;
@@ -18,11 +20,10 @@ contract QBond {
     uint256 public immutable faceValue;
     uint64 public immutable maturity;
     address public immutable issuer;
+    IHolderEligibility public immutable guard;
 
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
-    /// Contracts allowed to hold bonds without a post-quantum key.
-    mapping(address => bool) public custodian;
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -31,22 +32,13 @@ contract QBond {
     error InsufficientBalance();
     error InsufficientAllowance();
 
-    constructor(
-        string memory name_,
-        string memory symbol_,
-        uint256 supply,
-        uint256 faceValue_,
-        uint64 maturity_,
-        address[] memory custodians
-    ) {
+    constructor(string memory name_, string memory symbol_, uint256 supply, uint256 faceValue_, uint64 maturity_, IHolderEligibility guard_) {
         name = name_;
         symbol = symbol_;
         faceValue = faceValue_;
         maturity = maturity_;
         issuer = msg.sender;
-        for (uint256 i; i < custodians.length; ++i) {
-            custodian[custodians[i]] = true;
-        }
+        guard = guard_;
         _requireHolder(msg.sender);
         totalSupply = supply;
         balanceOf[msg.sender] = supply;
@@ -74,9 +66,9 @@ contract QBond {
         return true;
     }
 
-    /// Whether `account` may hold bonds.
+    /// Whether `account` may hold bonds, as the Asset Kit guard decides.
     function canHold(address account) public view returns (bool) {
-        return custodian[account] || PqcKeys.hasKey(account);
+        return guard.isEligible(account);
     }
 
     function _transfer(address from, address to, uint256 value) private {

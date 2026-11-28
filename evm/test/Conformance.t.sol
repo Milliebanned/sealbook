@@ -4,6 +4,9 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {SealbookHouse} from "../src/SealbookHouse.sol";
 import {QBond} from "../src/QBond.sol";
+import {QoreChainHybridHolderGuard} from "@qorechain/asset-kit/guard/QoreChainHybridHolderGuard.sol";
+import {IHolderEligibility} from "@qorechain/asset-kit/interfaces/IHolderEligibility.sol";
+
 import {FakeBridge, FakeKeyStatus} from "./SealbookHouse.t.sol";
 
 /// Conformance with the Native escrow. The same strings and bytes appear in
@@ -36,10 +39,11 @@ contract ConformanceTest is Test {
 
         SealbookHouse house = new SealbookHouse();
         house.bindNativeEscrow("qor1escrowescrowescrowescrowescrowescrowescrowescrowescrowe0");
-        address[] memory custodians = new address[](1);
-        custodians[0] = address(house);
+        QoreChainHybridHolderGuard guard = new QoreChainHybridHolderGuard(issuer);
+        vm.prank(issuer);
+        guard.setExempt(address(house), true, "auction house holds bonds during auctions");
         vm.startPrank(issuer);
-        QBond bond = new QBond("Bond", "B", 1_000, 1, 1, custodians);
+        QBond bond = new QBond("Bond", "B", 1_000, 1, 1, IHolderEligibility(address(guard)));
         bond.approve(address(house), 100);
         house.createAuction(address(bond), 100, 90, 1_800_003_600, 1_800_007_200, PAYOUT);
         vm.stopPrank();
