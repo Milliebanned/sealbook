@@ -1,0 +1,434 @@
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+/**
+ * The scroll story: one pinned 3D scene whose timeline is the scroll bar.
+ *   1 a bid card is sealed into an envelope, a chrome seal stamps it
+ *   2 envelope and coins land on the Native lane
+ *   3 the seal becomes a key ring, splits in three, the clock closes, two return
+ *   4 the EVM lane appears above; bond and coins cross in one move
+ *   5 a classical key flies at the seal and shatters
+ *   6 the seal rests
+ */
+
+const CHAPTERS = [
+  { from: 0.03, to: 0.17, title: "Your bid, sealed.", line: "Price and quantity are sealed in your browser with ML-KEM-1024. A copy recorded today stays unreadable after Q-Day." },
+  { from: 0.19, to: 0.35, title: "Locked by post-quantum signatures.", line: "Your cash waits on QoreChain's Native lane, where every transaction needs an ML-DSA-87 signature." },
+  { from: 0.37, to: 0.53, title: "Nobody opens it early. Not even us.", line: "The auction key is split between three holders. The chain lets two of them release it only after bidding closes." },
+  { from: 0.55, to: 0.73, title: "One transaction. Two machines.", line: "The bond moves on the EVM lane, the cash on the Native lane, through the CrossVM bridge. Both, or neither." },
+  { from: 0.75, to: 0.89, title: "A stolen key moves nothing.", line: "We published a funded account's classical key. Every attack with it was refused by the chain." },
+];
+
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function sealShape(r: number) {
+  // Four points with concave sides: the Sealbook seal.
+  const s = new THREE.Shape();
+  const k = r * 0.16;
+  s.moveTo(0, r);
+  s.quadraticCurveTo(k, k, r, 0);
+  s.quadraticCurveTo(k, -k, 0, -r);
+  s.quadraticCurveTo(-k, -k, -r, 0);
+  s.quadraticCurveTo(-k, k, 0, r);
+  return s;
+}
+
+function textTexture(lines: { text: string; size: number; weight?: number; color?: string; y: number }[], w = 1024, h = 640, bg = "#fbfaf6") {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  g.fillStyle = bg;
+  g.fillRect(0, 0, w, h);
+  for (const l of lines) {
+    g.font = `${l.weight ?? 600} ${l.size}px Inter, system-ui, sans-serif`;
+    g.fillStyle = l.color ?? "#141414";
+    g.fillText(l.text, 64, l.y);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+function labelTexture(text: string, color: string) {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  g.font = "600 56px Inter, system-ui, sans-serif";
+  g.fillStyle = color;
+  g.fillText(text, 8, 84);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export function ScrollStory() {
+  const section = useRef<HTMLDivElement>(null);
+  const holder = useRef<HTMLDivElement>(null);
+  const texts = useRef<(HTMLDivElement | null)[]>([]);
+  const endRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const host = holder.current!;
+    const sec = section.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      host.classList.add("no-webgl");
+      return;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    // A room for reflections, with two coloured panels so the chrome picks up the brand's teal and violet.
+    const room = new RoomEnvironment();
+    const panel = (color: number, x: number, y: number, z: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+      m.position.set(x, y, z);
+      m.lookAt(0, 0, 0);
+      room.add(m);
+    };
+    panel(0x46e3cf, -6, 3, 4);
+    panel(0xa79bff, 6, 2, -3);
+    scene.environment = pmrem.fromScene(room, 0.03).texture;
+    scene.environmentIntensity = 1.35;
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xdff5ef, 0.9));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    sun.position.set(3, 6, 5);
+    scene.add(sun);
+
+    // ---------------------------------------------------------- materials
+    const chrome = new THREE.MeshPhysicalMaterial({ color: 0xf4fbfa, metalness: 1, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.9, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 700] });
+    const paper = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.18 });
+    const paperIn = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.1, side: THREE.DoubleSide });
+    const qor = new THREE.MeshPhysicalMaterial({ color: 0x8fe3cf, metalness: 0.9, roughness: 0.22, clearcoat: 0.6 });
+    const bondMat = new THREE.MeshPhysicalMaterial({ color: 0xb7adff, metalness: 0.6, roughness: 0.25, clearcoat: 1 });
+    const brass = new THREE.MeshPhysicalMaterial({ color: 0xc19a5b, metalness: 1, roughness: 0.32 });
+    const glass = (tint: number) =>
+      new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0, roughness: 0.18, transmission: 0.92, thickness: 0.6, ior: 1.35, transparent: true, opacity: 0 });
+
+    // ---------------------------------------------------------- the bid card and its envelope
+    const card = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 1.38, 0.015),
+      [paper, paper, paper, paper, new THREE.MeshStandardMaterial({ roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.12, map: textTexture([
+        { text: "SEALED BID", size: 38, weight: 700, color: "#46a39a", y: 110 },
+        { text: "Sealbook Demo Bond 2027", size: 44, weight: 500, color: "#555", y: 200 },
+        { text: "1.25 QOR", size: 150, weight: 700, y: 400 },
+        { text: "× 20 bonds", size: 64, weight: 500, color: "#3d3d3d", y: 500 },
+        { text: "salt 9f2c7e1a04bd55e8…", size: 30, weight: 500, color: "#9a9a9a", y: 580 },
+      ]) }), paper],
+    );
+    const envelope = new THREE.Group();
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.52, 0.03), paperIn);
+    const front = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.95, 0.03), paper);
+    front.position.set(0, -0.285, 0.035);
+    const flapShape = new THREE.Shape();
+    flapShape.moveTo(-1.2, 0);
+    flapShape.lineTo(1.2, 0);
+    flapShape.lineTo(0, -0.92);
+    flapShape.lineTo(-1.2, 0);
+    const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape, { depth: 0.02, bevelEnabled: false }), paper);
+    const hinge = new THREE.Group();
+    hinge.position.set(0, 0.76, 0.05);
+    hinge.add(flap);
+    envelope.add(back, front, hinge);
+
+    const seal = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(sealShape(0.42), { depth: 0.1, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.035, bevelSegments: 10, curveSegments: 64 }),
+      chrome,
+    );
+    seal.geometry.center();
+
+    // ---------------------------------------------------------- lanes
+    const native = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 4.2), glass(0xc7f5e9));
+    const evm = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 4.2), glass(0xdcd6ff));
+    const nativeLabel = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.4), new THREE.MeshBasicMaterial({ map: labelTexture("NATIVE LANE · ML-DSA-87", "#2f7f78"), transparent: true, opacity: 0 }));
+    const evmLabel = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.4), new THREE.MeshBasicMaterial({ map: labelTexture("EVM LANE · QBOND", "#5b4fd6"), transparent: true, opacity: 0 }));
+    nativeLabel.rotation.x = evmLabel.rotation.x = -Math.PI / 2;
+    nativeLabel.position.set(-1.9, 0.05, 1.7);
+    evmLabel.position.set(-1.9, 0.05, 1.7);
+    native.add(nativeLabel);
+    evm.add(evmLabel);
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.03, 1, 16),
+      new THREE.MeshBasicMaterial({ color: 0x46a39a, transparent: true, opacity: 0 }),
+    );
+
+    const coins = Array.from({ length: 6 }, () => new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 40), qor));
+    const bonds = Array.from({ length: 3 }, () => new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.42), bondMat));
+
+    // ---------------------------------------------------------- the auction key: a ring in three arcs, and the clock
+    const arcs = [0, 1, 2].map((i) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 16, 64, (Math.PI * 2) / 3 - 0.18), chrome);
+      m.rotation.z = (i * Math.PI * 2) / 3;
+      return m;
+    });
+    const arcGroup = new THREE.Group();
+    arcs.forEach((a) => arcGroup.add(a));
+    const clockMat = new THREE.MeshBasicMaterial({ color: 0x46a39a, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    let clock = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.6, 96, 1, 0, 0.001), clockMat);
+    let clockAt = -1;
+
+    // ---------------------------------------------------------- the classical key and its pieces
+    const key = new THREE.Group();
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 16, 40), brass);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.5, 16), brass);
+    shaft.rotation.z = Math.PI / 2;
+    shaft.position.x = 1.05;
+    const bit1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.3, 0.1), brass);
+    bit1.position.set(1.6, -0.18, 0);
+    const bit2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.1), brass);
+    bit2.position.set(1.35, -0.14, 0);
+    key.add(bow, shaft, bit1, bit2);
+    const shards = Array.from({ length: 70 }, () => {
+      const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.05 + Math.random() * 0.07), brass);
+      m.userData.v = new THREE.Vector3(-0.4 - Math.random() * 1.6, (Math.random() - 0.3) * 2.4, (Math.random() - 0.5) * 2.4);
+      m.userData.r = new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+      m.visible = false;
+      return m;
+    });
+
+    scene.add(card, envelope, seal, native, evm, beam, arcGroup, clock, key, ...coins, ...bonds, ...shards);
+
+    // ---------------------------------------------------------- layout
+    let narrow = false;
+    const resize = () => {
+      const w = host.clientWidth, h = host.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      narrow = w / h < 0.9;
+      camera.fov = narrow ? 48 : 32;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    addEventListener("resize", resize);
+
+    // ---------------------------------------------------------- the timeline
+    const tmp = new THREE.Vector3();
+    const draw = (p: number, time: number) => {
+      const idle = reduced ? 0 : time;
+      // Chapter 1: card goes into the envelope, flap closes, seal stamps.
+      const c1in = ease(seg(p, 0.06, 0.12));
+      const flapClose = ease(seg(p, 0.11, 0.15));
+      const stamp = ease(seg(p, 0.14, 0.18));
+      // Chapter 2: down onto the Native lane.
+      const land = ease(seg(p, 0.19, 0.3));
+      // Chapter 3: seal turns into the key ring, splits, the clock closes, two return.
+      const toRing = ease(seg(p, 0.37, 0.41));
+      const split = ease(seg(p, 0.41, 0.45));
+      const tick = seg(p, 0.44, 0.5);
+      const back2 = ease(seg(p, 0.5, 0.54));
+      // Chapter 4: EVM lane, beam, the crossing.
+      const up = ease(seg(p, 0.55, 0.62));
+      const cross = ease(seg(p, 0.64, 0.72));
+      // Chapter 5: the key.
+      const keyFly = seg(p, 0.76, 0.82);
+      const shatter = seg(p, 0.82, 0.9);
+      // Chapter 6: rest.
+      const rest = ease(seg(p, 0.9, 0.96));
+
+      // camera: front, then above the lanes, then front again
+      const above = ease(seg(p, 0.19, 0.27)) * (1 - ease(seg(p, 0.73, 0.78)));
+      const z = narrow ? 11.5 : 8.5;
+      camera.position.set(mix(0, 0, above), mix(0.4, 5.2, above), mix(z, z + 2.4, above));
+      camera.lookAt(0, mix(0, 0.9, up * above), 0);
+
+      // card and envelope
+      const envY = mix(0, -0.0, land) + Math.sin(idle * 0.8) * 0.04 * (1 - land);
+      const envBase = new THREE.Vector3(mix(0, -1.4, land), mix(envY, 0.09 + 0.02, land), mix(0, 0.2, land));
+      envelope.position.copy(envBase);
+      envelope.rotation.set(mix(0, -Math.PI / 2, land), mix(Math.sin(idle * 0.5) * 0.15 * (1 - land), 0, land), 0);
+      envelope.scale.setScalar(mix(1, 0.62, land));
+      hinge.rotation.x = mix(-Math.PI * 0.92, 0, flapClose) + mix(0, -0.9, ease(seg(p, 0.52, 0.56))) * (1 - cross * 0);
+      card.visible = c1in < 1;
+      card.position.set(0, mix(0.55, 0.05, c1in), mix(0.6, 0.0, c1in));
+      card.rotation.set(mix(-0.12, 0, c1in), Math.sin(idle * 0.6) * 0.18 * (1 - c1in), 0);
+      card.scale.setScalar(mix(1, 0.9, c1in));
+      const showEnv = seg(p, 0.05, 0.08);
+      envelope.visible = showEnv > 0 && p < 0.74;
+      envelope.scale.multiplyScalar(mix(0.85, 1, showEnv));
+
+      // seal: stamp, ride with the envelope, become the ring, come back for chapter 5
+      const sealOnEnv = envelope.localToWorld(tmp.set(0, -0.15, 0.12)).clone();
+      seal.visible = stamp > 0 && toRing < 1 ? true : p > 0.74;
+      if (p <= 0.74) {
+        seal.position.copy(sealOnEnv).add(new THREE.Vector3(0, 0, 1.2 * (1 - stamp)).applyEuler(envelope.rotation));
+        seal.rotation.copy(envelope.rotation);
+        seal.rotation.z += (1 - stamp) * 1.5;
+        seal.scale.setScalar(mix(0.01, 0.62 * envelope.scale.x, stamp) * (1 - toRing));
+      } else {
+        const appear = ease(seg(p, 0.74, 0.79));
+        seal.position.set(0, mix(0.2, 0.95, rest), 0);
+        const turn = ease(seg(p, 0.9, 0.96));
+        seal.rotation.set(0.12 * Math.sin(idle * 0.7), 0.35 * Math.sin(idle * 0.5) + turn * Math.PI * 2, 0.05 * Math.sin(idle * 0.4));
+        seal.scale.setScalar(mix(0.01, 2.2, appear) * mix(1, 0.72, rest));
+      }
+
+      // key ring arcs around the landed envelope, seen from above
+      arcGroup.visible = toRing > 0 && p < 0.75;
+      arcGroup.position.set(envBase.x, 0.35, envBase.z);
+      arcGroup.rotation.set(-Math.PI / 2, 0, idle * 0.4);
+      arcs.forEach((a, i) => {
+        const out = i === 2 ? split : split * (1 - back2);
+        const dir = (i * Math.PI * 2) / 3 + Math.PI / 3;
+        a.position.set(Math.cos(dir) * out * 1.3, Math.sin(dir) * out * 1.3, 0);
+        a.scale.setScalar(mix(0.2, 0.85, toRing));
+      });
+      // the clock closing around them
+      if (Math.abs(tick - clockAt) > 0.004) {
+        clock.geometry.dispose();
+        clock.geometry = new THREE.RingGeometry(1.75, 1.82, 96, 1, Math.PI / 2, -Math.max(0.001, tick * Math.PI * 2));
+        clockAt = tick;
+      }
+      clock.position.copy(arcGroup.position);
+      clock.rotation.set(-Math.PI / 2, 0, 0);
+      clockMat.opacity = Math.min(seg(p, 0.42, 0.45), 1 - seg(p, 0.55, 0.58)) * 0.9;
+
+      // lanes
+      const nm = native.material as THREE.MeshPhysicalMaterial;
+      const em = evm.material as THREE.MeshPhysicalMaterial;
+      nm.opacity = Math.min(1, ease(seg(p, 0.18, 0.26))) * (1 - ease(seg(p, 0.74, 0.78)));
+      em.opacity = up * (1 - ease(seg(p, 0.74, 0.78)));
+      (nativeLabel.material as THREE.MeshBasicMaterial).opacity = nm.opacity;
+      (evmLabel.material as THREE.MeshBasicMaterial).opacity = em.opacity;
+      native.visible = nm.opacity > 0.01;
+      evm.visible = em.opacity > 0.01;
+      native.position.set(0, mix(-1.5, 0, ease(seg(p, 0.18, 0.26))), 0);
+      evm.position.set(0, mix(4.5, 2.6, up), 0);
+
+      // coins drop next to the envelope, then slide to the issuer on the crossing
+      coins.forEach((c, i) => {
+        const drop = ease(seg(p, 0.24 + i * 0.012, 0.3 + i * 0.012));
+        const sx = 0.3 + (i % 3) * 0.6, sz = -0.4 + Math.floor(i / 3) * 0.62;
+        c.visible = drop > 0 && p < 0.75;
+        c.position.set(mix(sx, -3.0 + (i % 3) * 0.5, cross), mix(3, 0.1 + 0.075 * (i % 2), drop), mix(sz, -1.2, cross));
+        c.rotation.set(0, idle * 0.3 + i, 0);
+      });
+      // bonds wait on the EVM lane, then go to the winner at the same moment
+      bonds.forEach((b, i) => {
+        b.visible = up > 0.02 && p < 0.75;
+        b.position.set(mix(-0.6 + i * 0.7, 2.4 + i * 0.25, cross), evm.position.y + 0.11 + 0.13 * (i % 2) * (1 - cross), mix(0.2, 1.1, cross));
+        b.rotation.y = mix(0.2, -0.3, cross);
+      });
+      // the bridge
+      const flash = Math.sin(Math.PI * cross);
+      beam.visible = up > 0.05 && p < 0.75;
+      beam.position.set(0, evm.position.y / 2, 0);
+      beam.scale.set(1 + flash * 2.5, Math.max(0.01, evm.position.y), 1 + flash * 2.5);
+      (beam.material as THREE.MeshBasicMaterial).opacity = up * (0.35 + 0.65 * flash);
+
+      // chapter 5: the classical key flies at the seal and breaks
+      key.visible = keyFly > 0 && shatter === 0;
+      key.position.set(mix(-7, -1.95, ease(keyFly)), 0.2 + Math.sin(keyFly * Math.PI) * 0.4, 0.3);
+      key.rotation.set(0.2, 0.3, mix(0.6, 0, keyFly));
+      shards.forEach((s, i) => {
+        s.visible = shatter > 0 && shatter < 1;
+        const t = shatter * 1.6;
+        s.position.set(
+          -1.5 + (i % 10) * 0.05 + s.userData.v.x * t,
+          0.2 + s.userData.v.y * t - 2.2 * t * t,
+          0.3 + s.userData.v.z * t,
+        );
+        s.rotation.set(s.userData.r.x * t, s.userData.r.y * t, s.userData.r.z * t);
+      });
+
+      renderer.render(scene, camera);
+    };
+
+    // ---------------------------------------------------------- scroll and frames
+    let target = 0, cur = 0, raf = 0, on = true;
+    // ?story=0.42 pins the timeline, for screenshots and reviews.
+    const pinned = Number(new URLSearchParams(location.search).get("story") ?? NaN);
+    const read = () => {
+      if (!Number.isNaN(pinned)) {
+        target = clamp(pinned);
+        return;
+      }
+      const r = sec.getBoundingClientRect();
+      target = clamp(-r.top / (r.height - innerHeight));
+    };
+    const io = new IntersectionObserver(([e]) => (on = e.isIntersecting), { rootMargin: "200px" });
+    io.observe(sec);
+    addEventListener("scroll", read, { passive: true });
+    read();
+    let last = -1;
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (!on) return;
+      cur += (target - cur) * (reduced || !Number.isNaN(pinned) ? 1 : 0.09);
+      draw(cur, now / 1000);
+      const shown = Math.round(cur * 1000) / 1000;
+      if (shown !== last) {
+        last = shown;
+        CHAPTERS.forEach((c, i) => {
+          const el = texts.current[i];
+          if (!el) return;
+          const f = Math.min(seg(shown, c.from - 0.03, c.from), 1 - seg(shown, c.to - 0.03, c.to));
+          el.style.opacity = String(f);
+          el.style.transform = `translateY(${(1 - f) * 24}px)`;
+        });
+        const e = seg(shown, 0.93, 0.98);
+        if (endRef.current) {
+          endRef.current.style.opacity = String(e);
+          endRef.current.style.pointerEvents = e > 0.5 ? "auto" : "none";
+        }
+        if (barRef.current) barRef.current.style.transform = `scaleX(${shown})`;
+      }
+    };
+    raf = requestAnimationFrame(frame);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", read);
+      removeEventListener("resize", resize);
+      io.disconnect();
+      renderer.dispose();
+      pmrem.dispose();
+      host.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return (
+    <section className="story" ref={section} id="how">
+      <div className="story-sticky">
+        <div className="story-canvas" ref={holder} />
+        {CHAPTERS.map((c, i) => (
+          <div key={c.title} ref={(el) => { texts.current[i] = el; }} className={`story-text ${i % 2 ? "right" : "left"}`} style={{ opacity: i === 0 ? 1 : 0 }}>
+            <span className="story-n">{String(i + 1).padStart(2, "0")} / 05</span>
+            <h2>{c.title}</h2>
+            <p>{c.line}</p>
+          </div>
+        ))}
+        <div className="story-end" ref={endRef} style={{ opacity: 0, pointerEvents: "none" }}>
+          <h2>
+            Bid before Q-Day.
+            <br />
+            <span className="accent">Settle after it.</span>
+          </h2>
+          <a className="pill-btn dark" href="#/app">
+            Launch app <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div className="story-progress">
+          <i ref={barRef} />
+        </div>
+      </div>
+    </section>
+  );
+}
