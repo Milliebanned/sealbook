@@ -94,10 +94,24 @@ The [Q-Day drill](drill/VICTIM.md) proves the first four on chain, every six hou
 | sealbook-escrow | `qor1ju47mu5g9dqv6f0l69u63m6ent8cev5xhaeza2zg3zhqc98jz60q33snch` (code 867, no admin) |
 | SealbookHouse | `0x93d3990b50329e1033810ab0691ce8a505baee52` |
 | SealbookKeys | `0xa33735e826b56057c9385d898dc0e89ada48eea0` |
-| QBond | `0x3f4970ec7ee3b3fd4e1ab91c67bfe52f243d819b` |
-| Governance | proposal 51 (store code, passed), proposal 52 (bridge allowlist with pin) |
+| QBond | `0x4ab00fb40d81f6a9a20d2b8d6f2721d96dddf977` (Asset Kit `QoreChainHybridHolderGuard` at `0xf40eb9552c5a20b0a01a3a3af276b5b3dbf09b3f`) |
+| Governance | proposal 51 (store code, passed), proposal 53 (bridge allowlist with pin, passed) |
 
 Every deployment and settlement transaction is listed in [`deployments/diana.json`](deployments/diana.json).
+
+### Proven on chain
+
+| What | Transaction |
+|---|---|
+| A sealed auction opens on both lanes in one EVM tx (auction 5) | [0xae302c23…](https://explore.qore.network/tx/0xae302c23ee0f860c14e8f6c0d2ae49d076d399c0732694e223a5b883dec8011f) |
+| Bid sealed with ML-KEM-1024, cash locked, hybrid-signed (secp256k1 + ML-DSA-87) | [E4B773B493…](https://explore.qore.network/tx/E4B773B4939C6EA32F38BF05EBC6619DDE21B7FAE2B06358BE1F60F5F72FD836) |
+| Two of three key holders release their shares, only after close | [0xa0aa3b28…](https://explore.qore.network/tx/0xa0aa3b284c6dcf44b1d05fba8bcb0197b073f3b1bc083d7f8ba52ba776b0f85f) |
+| A settlement with one bid altered by 1 uqor is refused: both lanes roll back | [0x90e282e2…](https://explore.qore.network/tx/0x90e282e26de743241323c3a6464603660d061fadd9da8f5468b104797409293f) |
+| The correct settlement: 20 bonds delivered on EVM, cash paid and refunded on Native, one tx | [0x31179dc8…](https://explore.qore.network/tx/0x31179dc81f6396b196b23c77eb5b5ce6cb539bfaa0d773f89e35ebe26034033b) |
+| A bidder reveals their own bid, so the issuer cannot drop it (auction 3) | [DCB6DE664D…](https://explore.qore.network/tx/DCB6DE664D9429C14C2703D7D40971497CFE51D4B323892BD22128F3F6474152) |
+| Settlement uses that self-reveal (auction 3) | [0x2f559339…](https://explore.qore.network/tx/0x2f559339439e882494e7e0b77098ab8c2647768487e03eb4f1595f0678911aff) |
+| Nobody settled in time: bonds go back to the issuer (auction 2) | [0xfe104c8a…](https://explore.qore.network/tx/0xfe104c8a43902e1f5c9566be05b4b7f2e9362923ce2aa5426613635f20617266) |
+| …and each bidder takes their cash back (auction 2) | [3E247BD8C9…](https://explore.qore.network/tx/3E247BD8C9CAEA59BF0AE8AE9255FAF61B24878A4FF1C65BAC43036C7333B479) |
 
 ## Verify the Native contract build
 
