@@ -17,7 +17,10 @@
     "create auction 3 (EVM + Native in one tx)": "0x0b886d2959b4c8fac3dd871462f30fa96365775ee33d27793fdf0a599de5d7da",
     "publish auction 3 key (2-of-3: issuer, operator, warden)": "0x0232874acc7a496bf9391baa4ad5ef69d6921bca3a75784de2728ecbb735857b",
     "create auction 4 (EVM + Native in one tx)": "0x304ee66c977e7c26e9014d1c413a25ef0ec7eafdbe354fcb70fa62d67afd94de",
-    "publish auction 4 key (2-of-3: issuer, operator, warden)": "0x3833227aab7a0142ed5b983b1f2b11ca6558432b94d7af29328d47dbeeaa59e1"
+    "publish auction 4 key (2-of-3: issuer, operator, warden)": "0x3833227aab7a0142ed5b983b1f2b11ca6558432b94d7af29328d47dbeeaa59e1",
+    "operator releases share 1 of auction 3": "0xdb06b5cd41f789faa18dfe17359019828ef00dc439b3a6185642a5c89a033c3c",
+    "warden releases share 2 of auction 3": "0xfd81ffc36e5ad10e8c93c71f570368a35826ffc17af0f6c4012ae39bf97d1f27",
+    "settle auction 3 (both lanes, one tx; bid 1 used its own self-reveal)": "0x2f559339439e882494e7e0b77098ab8c2647768487e03eb4f1595f0678911aff"
   },
   "escrowCodeHash": "b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661",
   "issuer": "qor1pnsv95m0ed3r3frl66zs6kncc0pq2nkewwl5wn",

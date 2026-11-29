@@ -90,12 +90,17 @@ export function sealToAuctionKey(key: PublishedKey, escrow: string, bid: SealedB
 
 /** A holder finds and opens their own sealed share from the publish event. */
 export async function myShare(keysContract: Hex, auctionId: bigint, holder: Account): Promise<{ index: number; share: Uint8Array }> {
-  const logs = await publicClient.getLogs({
-    address: keysContract,
-    event: parseAbiItem("event AuctionKeyPublished(uint256 indexed auctionId, address[3] holders, bytes32[3] shareHashes, bytes[3] sealedShares)"),
-    args: { auctionId },
-    fromBlock: 0n,
-  });
+  // The EVM endpoint caps a log query at 10,000 blocks: walk back from the
+  // latest block in windows of that size until the publish event turns up.
+  const event = parseAbiItem("event AuctionKeyPublished(uint256 indexed auctionId, address[3] holders, bytes32[3] shareHashes, bytes[3] sealedShares)");
+  const STEP = 9_999n;
+  let to = await publicClient.getBlockNumber();
+  let logs: Awaited<ReturnType<typeof publicClient.getLogs<typeof event>>> = [];
+  for (let i = 0; i < 120 && to > 0n && logs.length === 0; i++) {
+    const from = to > STEP ? to - STEP : 0n;
+    logs = await publicClient.getLogs({ address: keysContract, event, args: { auctionId }, fromBlock: from, toBlock: to });
+    to = from - 1n;
+  }
   const log = logs[0];
   if (!log?.args.holders || !log.args.sealedShares || !log.args.shareHashes) throw new Error(`no key published for auction ${auctionId}`);
   const index = log.args.holders.findIndex((h) => h.toLowerCase() === holder.unified.evm.toLowerCase());

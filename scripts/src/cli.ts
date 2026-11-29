@@ -293,7 +293,7 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     const issuer = await loadAccount(opt.issuer ?? "issuer");
     const caller = opt.as ? await loadAccount(opt.as) : issuer;
 
-    const { bids } = await querySmart<{ bids: Array<{ id: number; bidder: string; envelope: string; commitment: string }> }>(escrow, {
+    const { bids } = await querySmart<{ bids: Array<{ id: number; bidder: string; envelope: string; commitment: string; self_opening?: unknown }> }>(escrow, {
       bids: { auction_id: Number(auctionId), limit: 40 },
     });
     const auctionKey = d.keys ? await publishedKey(d.keys as Hex, BigInt(auctionId)) : undefined;
@@ -313,10 +313,12 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     });
 
     if ("tamper" in opt) {
-      // Demonstration only: lower the first opened bid's price. The escrow must
-      // refuse it (OpeningMismatch), and the whole transaction, EVM side included, reverts.
-      const first = openings.find((o) => o.opened);
-      if (!first) throw new Error("no opened bid to tamper with");
+      // Demonstration only: lower the price of a bid its bidder has not revealed.
+      // The escrow must refuse it (OpeningMismatch), and the whole transaction,
+      // EVM side included, reverts. A self-revealed bid would be no test: the
+      // escrow ignores the settler's opening for it and uses the bidder's own.
+      const first = openings.find((o, i) => o.opened && !bids[i].self_opening);
+      if (!first) throw new Error("no unrevealed opened bid to tamper with");
       first.price -= 1n;
       console.log(`tampering with bid ${first.bidId}: price lowered by 1 uqor`);
     }
@@ -325,7 +327,8 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
       const { artifact, walletFor, publicClient } = await import("./evm.js");
       const hash = await walletFor(caller).writeContract({ address: house, abi: artifact("SealbookHouse").abi, functionName: "finalize", args: [BigInt(auctionId), openings], gas: 12_000_000n });
       const r = await publicClient.waitForTransactionReceipt({ hash });
-      record(d, `auction ${auctionId}: tampered settlement refused, both lanes rolled back (status ${r.status})`, hash);
+      if (r.status !== "reverted") throw new Error(`the tampered settlement was NOT refused (status ${r.status}): ${txLink(hash)}`);
+      record(d, `auction ${auctionId}: tampered settlement refused, both lanes rolled back`, hash);
       console.log(`tampered settlement: status ${r.status} (reverted means nothing moved on either lane): ${txLink(hash)}`);
       return;
     }
