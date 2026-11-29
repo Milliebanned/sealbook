@@ -17,10 +17,11 @@ import { loadDeployment } from "./state.js";
 
 const DRY = !!process.env.KEEPER_DRY;
 /** A fresh demo auction stays open for bids this long. */
-const BIDDING_MINUTES = Number(process.env.KEEPER_BIDDING_MINUTES ?? 240);
-const SETTLE_MINUTES = Number(process.env.KEEPER_SETTLE_MINUTES ?? 120);
-const DEMO_SUPPLY = process.env.KEEPER_SUPPLY ?? "50";
-const DEMO_MIN_PRICE = process.env.KEEPER_MIN_PRICE ?? "1000000"; // 1 QOR per bond
+const BIDDING_MINUTES = Number(process.env.KEEPER_BIDDING_MINUTES ?? 360);
+// GitHub runs scheduled jobs late and irregularly: leave a full day to settle.
+const SETTLE_MINUTES = Number(process.env.KEEPER_SETTLE_MINUTES ?? 1440);
+const DEMO_SUPPLY = process.env.KEEPER_SUPPLY ?? "20";
+const DEMO_MIN_PRICE = process.env.KEEPER_MIN_PRICE ?? "100000"; // 0.1 QOR per bond, so demo bids fit test balances
 const HOLDERS = (process.env.KEEPER_HOLDERS ?? "issuer,operator,warden").split(",");
 /** Demo bidders that seed each new book, clearly labelled as such in the README. */
 const DEMO_BIDDERS = (process.env.KEEPER_DEMO_BIDDERS ?? "alice,bob").split(",").filter(Boolean);
@@ -89,11 +90,11 @@ async function main() {
       const id = String(await read<bigint>("SealbookHouse", house, "auctionCount"));
       if (loadDeployment().keys) await commands.keys(["publish", id, "--holders", HOLDERS.join(",")]);
       // Seed the book so every visitor sees a real settlement, not an empty one.
-      const prices = ["1250000", "1100000", "1400000"];
+      const prices = ["130000", "120000", "110000"];
       for (const [i, name] of DEMO_BIDDERS.entries()) {
         if (!hasAccount(name)) continue;
-        const qty = String(10 + 10 * i);
-        await commands.bid([name, id, prices[i % prices.length], qty]);
+        // Each bid on its own: one bidder short of funds must not stop the others.
+        await step(`  demo bid from ${name}`, () => commands.bid([name, id, prices[i % prices.length], String(4 + 2 * i)]));
       }
     });
   }
