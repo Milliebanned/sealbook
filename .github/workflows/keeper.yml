@@ -1,11 +1,14 @@
 name: keeper
 
-# One pass every 15 minutes: open a demo auction when none is taking bids,
-# release key shares after close, settle both lanes, return unsold bonds.
+# GitHub starts scheduled jobs late and irregularly, so each run stays up for
+# almost six hours and works in a loop: every 10 minutes it runs one keeper
+# pass (open a demo auction when none takes bids, release key shares after
+# close, settle both lanes, return unsold bonds) and publishes a fresh Native
+# lane snapshot to the `state` branch, which the web app reads.
 # Testnet (qorechain-diana) only; the mnemonics are test-only accounts.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "0 */4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,9 +19,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  pass:
+  loop:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 355
+    env:
+      SEALBOOK_MNEMONIC_ISSUER: ${{ secrets.SEALBOOK_MNEMONIC_ISSUER }}
+      SEALBOOK_MNEMONIC_OPERATOR: ${{ secrets.SEALBOOK_MNEMONIC_OPERATOR }}
+      SEALBOOK_MNEMONIC_WARDEN: ${{ secrets.SEALBOOK_MNEMONIC_WARDEN }}
+      SEALBOOK_MNEMONIC_ALICE: ${{ secrets.SEALBOOK_MNEMONIC_ALICE }}
+      SEALBOOK_MNEMONIC_BOB: ${{ secrets.SEALBOOK_MNEMONIC_BOB }}
+      SEALBOOK_MNEMONIC_VICTIM: ${{ secrets.SEALBOOK_MNEMONIC_VICTIM }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,27 +43,26 @@ jobs:
           cache-dependency-path: scripts/package-lock.json
       - run: npm ci
         working-directory: scripts
-      - run: npm run keeper
+      - name: Keep the auctions moving
         working-directory: scripts
-        env:
-          SEALBOOK_MNEMONIC_ISSUER: ${{ secrets.SEALBOOK_MNEMONIC_ISSUER }}
-          SEALBOOK_MNEMONIC_OPERATOR: ${{ secrets.SEALBOOK_MNEMONIC_OPERATOR }}
-          SEALBOOK_MNEMONIC_WARDEN: ${{ secrets.SEALBOOK_MNEMONIC_WARDEN }}
-          SEALBOOK_MNEMONIC_ALICE: ${{ secrets.SEALBOOK_MNEMONIC_ALICE }}
-          SEALBOOK_MNEMONIC_BOB: ${{ secrets.SEALBOOK_MNEMONIC_BOB }}
-      # The drill runs every 6 hours (and on manual runs), not on every pass.
-      - run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ $((10#$(date -u +%H) % 6)) -eq 0 ] && [ $((10#$(date -u +%M))) -lt 15 ]; }; then
-            npm run drill
-          else
-            echo "drill not due"
-          fi
-        working-directory: scripts
-        env:
-          SEALBOOK_MNEMONIC_VICTIM: ${{ secrets.SEALBOOK_MNEMONIC_VICTIM }}
-      - name: Publish the drill log
         run: |
-          git config user.name "sealbook-keeper"
-          git config user.email "sealbook-keeper@users.noreply.github.com"
-          git add drill/log.json
-          git diff --cached --quiet || (git commit -m "drill: attack log $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
+          git config --global user.name "sealbook-keeper"
+          git config --global user.email "sealbook-keeper@users.noreply.github.com"
+          end=$(( $(date +%s) + 340 * 60 ))
+          last_drill=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            npm run keeper || true
+            npm run snapshot || true
+            # Publish the snapshot on its own branch, one commit, force-pushed.
+            tmp=$(mktemp -d)
+            cp ../app/public/state.json "$tmp/state.json"
+            ( cd "$tmp" && git init -q -b state && git add state.json \
+              && git commit -q -m "state $(date -u +%Y-%m-%dT%H:%MZ)" \
+              && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state ) || true
+            # The Q-Day drill, every six hours.
+            if [ $(( $(date +%s) - last_drill )) -ge 21600 ]; then
+              npm run drill && last_drill=$(date +%s) || true
+              ( cd .. && git add drill/log.json && (git diff --cached --quiet || (git commit -q -m "drill: attack log $(date -u +%Y-%m-%dT%H:%MZ)" && git pull -q --rebase && git push -q)) ) || true
+            fi
+            sleep 600
+          done

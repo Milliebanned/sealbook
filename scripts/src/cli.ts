@@ -312,7 +312,23 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
       return { bidId: BigInt(b.id), opened: !!o, price: o?.price ?? 0n, qty: o?.qty ?? 0n, salt: (`0x${o?.salt ?? "0".repeat(64)}`) as Hex };
     });
 
+    if ("tamper" in opt) {
+      // Demonstration only: lower the first opened bid's price. The escrow must
+      // refuse it (OpeningMismatch), and the whole transaction, EVM side included, reverts.
+      const first = openings.find((o) => o.opened);
+      if (!first) throw new Error("no opened bid to tamper with");
+      first.price -= 1n;
+      console.log(`tampering with bid ${first.bidId}: price lowered by 1 uqor`);
+    }
     await openWindow(caller, { txs: 1, gas: 12_000_000n, blocks: 200, targets: [house, BRIDGE] });
+    if ("tamper" in opt) {
+      const { artifact, walletFor, publicClient } = await import("./evm.js");
+      const hash = await walletFor(caller).writeContract({ address: house, abi: artifact("SealbookHouse").abi, functionName: "finalize", args: [BigInt(auctionId), openings], gas: 12_000_000n });
+      const r = await publicClient.waitForTransactionReceipt({ hash });
+      record(d, `auction ${auctionId}: tampered settlement refused, both lanes rolled back (status ${r.status})`, hash);
+      console.log(`tampered settlement: status ${r.status} (reverted means nothing moved on either lane): ${txLink(hash)}`);
+      return;
+    }
     const hash = await write(caller, "SealbookHouse", house, "finalize", [BigInt(auctionId), openings], 12_000_000n);
     record(d, `settle auction ${auctionId} (both lanes, one tx)`, hash);
     const a = await read<any>("SealbookHouse", house, "auctions", [BigInt(auctionId)]);

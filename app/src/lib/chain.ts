@@ -150,8 +150,12 @@ export interface Snapshot {
 
 let snap: Promise<Snapshot | null> | null = null;
 export function snapshot(): Promise<Snapshot | null> {
-  snap ??= fetch(`./state.json?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" })
-    .then((r) => (r.ok ? (r.json() as Promise<Snapshot>) : null))
+  // The keeper republishes the snapshot every 10 minutes on the `state`
+  // branch; the copy built into the site is the fallback.
+  const get = (u: string) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? (r.json() as Promise<Snapshot>) : null));
+  snap ??= get(`https://raw.githubusercontent.com/Milliebanned/sealbook/state/state.json?t=${Math.floor(Date.now() / 60000)}`)
+    .catch(() => null)
+    .then((s) => s ?? get(`./state.json?t=${Math.floor(Date.now() / 60000)}`))
     .catch(() => null);
   return snap;
 }
