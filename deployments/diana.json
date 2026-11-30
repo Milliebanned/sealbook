@@ -41,7 +41,10 @@
     "operator releases share 1 of auction 10": "0x25b6e64ab5fb585015d7e8d149199a61980567039e762020ab573fd0b3ebd113",
     "warden releases share 2 of auction 10": "0x371b264276817b71414ed52bf923c1ca17eeeacdda8101f7d7acacac7dd9199e",
     "settle auction 10 (both lanes, one tx)": "0x2fcd2d1572902f2174191e71780604974d915cdee8eae4332ace8a0f4fff79ee",
-    "browser e2e: carol bids on auction 11 through the website": "028C5BA12283D7269472740C9848CF4C840F17A8ADF10759FBD163C6BD7A6FC3"
+    "browser e2e: carol bids on auction 11 through the website": "028C5BA12283D7269472740C9848CF4C840F17A8ADF10759FBD163C6BD7A6FC3",
+    "operator releases share 1 of auction 11": "0xeaea944d27ce8a50d0ab69623c224e9ca5dc93755adf3e636f6ed5c17553a1a7",
+    "warden releases share 2 of auction 11": "0xb42b54b0c967979d77ea8eb6ba18e0d0deeb8bc1c37d16287766b473e58a406a",
+    "settle auction 11 (both lanes, one tx)": "0xd2273de44756ff5a04d0e3ab225041291e3f8830ba06a7ebac54df529d427635"
   },
   "escrowCodeHash": "b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661",
   "issuer": "qor1pnsv95m0ed3r3frl66zs6kncc0pq2nkewwl5wn",

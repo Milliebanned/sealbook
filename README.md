@@ -119,6 +119,7 @@ Every deployment and settlement transaction is listed in [`deployments/diana.jso
 | Key holder releases a share with an ML-DSA-87 signature (auction 10) | [0x25b6e64a…](https://explore.qore.network/tx/0x25b6e64ab5fb585015d7e8d149199a61980567039e762020ab573fd0b3ebd113) |
 | Settlement after signed releases (auction 10) | [0x2fcd2d15…](https://explore.qore.network/tx/0x2fcd2d1572902f2174191e71780604974d915cdee8eae4332ace8a0f4fff79ee) |
 | A bid placed through the website in a browser (end-to-end test, auction 11) | [028C5BA122…](https://explore.qore.network/tx/028C5BA12283D7269472740C9848CF4C840F17A8ADF10759FBD163C6BD7A6FC3) |
+| …that browser-sealed bid opens after close and wins 3 bonds in the settlement (auction 11) | [0xd2273de4…](https://explore.qore.network/tx/0xd2273de44756ff5a04d0e3ab225041291e3f8830ba06a7ebac54df529d427635) |
 
 ## Verify the Native contract build
 
