@@ -110,7 +110,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
   // The EVM lane opened the escrow's auction in the same transaction, so a
   // missing Native copy only means the keeper has not copied it yet.
   const nativeStatus = evm.status === "settled" ? "settled" : nat ? nat.status : "open (same transaction; copy arriving)";
-  const nativeMissing = !nat && evm.status !== "none";
+  const nativeMissing = !nat;
 
   return (
     <div className="page lot">
