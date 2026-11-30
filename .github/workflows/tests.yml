@@ -1,0 +1,83 @@
+name: tests
+
+# Every test suite, on every push. The browser end-to-end test runs against
+# the live testnet with funded test accounts, so it runs by hand
+# (workflow_dispatch) and needs the keeper's secrets.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: "Also run the browser bid on the live testnet"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: CosmWasm escrow (unit, conformance, property)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.81.0
+      - run: cargo test --locked
+        working-directory: native
+
+  evm:
+    name: Solidity (unit, fuzz, invariant)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge test -vv
+        working-directory: evm
+
+  scripts:
+    name: TypeScript (commitment and key-split vectors, types)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge build
+        working-directory: evm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: scripts
+      - run: npm run typecheck && npm test
+        working-directory: scripts
+      - run: npm ci && npx tsc -b
+        working-directory: app
+
+  e2e:
+    name: Browser bid on the live testnet
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e
+    needs: [scripts]
+    runs-on: ubuntu-latest
+    env:
+      SEALBOOK_MNEMONIC_ALICE: ${{ secrets.SEALBOOK_MNEMONIC_ALICE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge build
+        working-directory: evm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+        working-directory: app
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: scripts
+      - run: npm run e2e -- --account alice
+        working-directory: scripts

@@ -16,3 +16,10 @@ remappings = [
 
 [rpc_endpoints]
 qorechain_testnet = "https://evm-testnet.qore.host"
+
+[fuzz]
+runs = 1000
+
+[invariant]
+runs = 256
+depth = 500

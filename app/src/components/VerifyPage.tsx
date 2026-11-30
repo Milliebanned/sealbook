@@ -55,6 +55,16 @@ export function VerifyPage() {
           link: addrUrl(d.keys),
         });
       }
+      const forged = Object.entries(d.evidence ?? {}).find(([k]) => k.includes("refused by pqcVerify"));
+      if (d.keys && forged) {
+        const r = await evm.getTransactionReceipt({ hash: forged[1] as `0x${string}` }).catch(() => null);
+        add({
+          label: "Publishing an auction key needs the issuer's ML-DSA-87 signature, checked on chain by pqcVerify: a stolen classical key alone was refused",
+          detail: r ? `forged publish ${r.status === "reverted" ? "reverted" : r.status} in block ${r.blockNumber}` : "receipt not found",
+          ok: r ? r.status === "reverted" : null,
+          link: txUrl(forged[1]),
+        });
+      }
       if (d.bond && d.issuerEvm) {
         const issuerOk = await evm.readContract({ address: d.bond, abi: BOND_ABI, functionName: "canHold", args: [d.issuerEvm as `0x${string}`] });
         const randomOk = await evm.readContract({ address: d.bond, abi: BOND_ABI, functionName: "canHold", args: ["0x000000000000000000000000000000000000dEaD"] });

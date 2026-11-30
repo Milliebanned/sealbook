@@ -24,6 +24,8 @@ export interface Deployment {
   issuerEvm?: string;
   issuerCard?: unknown;
   keys?: `0x${string}`;
+  /** The first SealbookKeys, still holding the keys of older auctions. */
+  keysLegacy?: `0x${string}`;
   holders?: Record<string, { address: string; evm: string }>;
   evidence: Record<string, string>;
 }

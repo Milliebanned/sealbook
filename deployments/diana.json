@@ -32,7 +32,16 @@
     "auction 2 missed its deadline: bonds returned to the issuer": "0xfe104c8a43902e1f5c9566be05b4b7f2e9362923ce2aa5426613635f20617266",
     "auction 2 missed its deadline: alice reclaims the locked cash": "3E247BD8C9CAEA59BF0AE8AE9255FAF61B24878A4FF1C65BAC43036C7333B479",
     "auction 2 missed its deadline: bob reclaims the locked cash": "3C47C0CED694A7D7CB4FC1EF4A3FCBA191160A11CE7AA436F42AD846B0334C26",
-    "auction 2 missed its deadline: carol reclaims the locked cash": "EE2BAA90DE918CA11C1DAE7450B704E25D88B3375FAE8E5EA73EDA94CFBD6286"
+    "auction 2 missed its deadline: carol reclaims the locked cash": "EE2BAA90DE918CA11C1DAE7450B704E25D88B3375FAE8E5EA73EDA94CFBD6286",
+    "deploy SealbookKeys v2 (2-of-3 release; ML-DSA-87 checked on chain by pqcVerify)": "0xf91e0f8311d448e24f62318f51cd1e0aa8b2b7a8f87e4a68bae05eace9bbf44e",
+    "create auction 10 (EVM + Native in one tx)": "0x46555b4cdc446238f9089ea238675d08134459d58c3613dc38b4f03d7127d6dd",
+    "auction 10: stolen classical key tries to publish its own auction key, refused by pqcVerify": "0x3fd7a46cc42f2417eb0ee64f89bc6fc53259dec46413d1465ae01dacd6ec81ef",
+    "publish auction 10 key (2-of-3: issuer, operator, warden; issuer ML-DSA-87 signature checked on chain)": "0x0b94f2d34003bf33a5ddf98560fdfd7bc24b7292a1ed67cd1de60c843e11060b",
+    "create auction 11 (EVM + Native in one tx)": "0xdf62b309553788442798e5db7b3a183efb017b0a67ff8251b3c2d6542a0c9135",
+    "operator releases share 1 of auction 10": "0x25b6e64ab5fb585015d7e8d149199a61980567039e762020ab573fd0b3ebd113",
+    "warden releases share 2 of auction 10": "0x371b264276817b71414ed52bf923c1ca17eeeacdda8101f7d7acacac7dd9199e",
+    "settle auction 10 (both lanes, one tx)": "0x2fcd2d1572902f2174191e71780604974d915cdee8eae4332ace8a0f4fff79ee",
+    "browser e2e: carol bids on auction 11 through the website": "028C5BA12283D7269472740C9848CF4C840F17A8ADF10759FBD163C6BD7A6FC3"
   },
   "escrowCodeHash": "b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661",
   "issuer": "qor1pnsv95m0ed3r3frl66zs6kncc0pq2nkewwl5wn",
@@ -62,7 +71,7 @@
   "bond": "0x4ab00fb40d81f6a9a20d2b8d6f2721d96dddf977",
   "escrowCodeId": "867",
   "escrow": "qor1ju47mu5g9dqv6f0l69u63m6ent8cev5xhaeza2zg3zhqc98jz60q33snch",
-  "keys": "0xa33735e826b56057c9385d898dc0e89ada48eea0",
+  "keys": "0x9c3f3c5c0b3babdfdf881ead1cab16f1b13cbdb3",
   "holders": {
     "warden": {
       "address": "qor1xzlufsn6fh4zdc5s6hu66wj0y9pqmlqltgk5vt",
@@ -137,5 +146,6 @@
       }
     }
   },
-  "guard": "0xf40eb9552c5a20b0a01a3a3af276b5b3dbf09b3f"
+  "guard": "0xf40eb9552c5a20b0a01a3a3af276b5b3dbf09b3f",
+  "keysLegacy": "0xa33735e826b56057c9385d898dc0e89ada48eea0"
 }

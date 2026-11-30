@@ -17,7 +17,7 @@ import { balance, querySmart, sendNative, wasmExecute, wasmInstantiate, eventAtt
 import { checkCard, isMyKemKey, kemStatus, makeCard, openBid, registerKemMessage, sealBid, toOpening, type SealedBid } from "./seal.js";
 import { loadDeployment, need, record, saveDeployment } from "./state.js";
 import { findCodeId, proposalStatus, proposeAllowlist, proposeStore, wasmInfo } from "./gov.js";
-import { myShare, openWithAuctionKey, prepareAuctionKey, publishedKey, recoverAuctionKey, sealToAuctionKey, type KeyHolder } from "./keys.js";
+import { keysFor, LEGACY_KEYS_ABI, myShare, openWithAuctionKey, pqSignHex, prepareAuctionKey, publishedKey, recoverAuctionKey, sealToAuctionKey, type KeyHolder } from "./keys.js";
 
 const QOR = 1_000_000n;
 const fmtQor = (u: bigint) => `${(Number(u) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 })} QOR`;
@@ -67,7 +67,7 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
                                      instantiate the escrow (controller = SealbookHouse)
                                      and bind it on the EVM lane
   auction create [--issuer <n>] --supply <n> --min <uqor> --close-in <min> [--settle-window <min>]
-  keys deploy [--as <n>]             deploy SealbookKeys
+  keys deploy [--as <n>]             deploy SealbookKeys (older auctions keep their keys on the old one)
   keys publish <auction> [--holders a,b,c]
                                      fresh auction key, seed split 2-of-3 to the holders
   keys release <holder> <auction>    a holder releases their share (only after close)
@@ -251,7 +251,8 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     await checkCard(issuer, card);
 
     const sealed: SealedBid = { v: 1, auctionId, bidder: acc.unified.cosmos, price: price.toString(), qty: qty.toString(), salt: newSalt() };
-    const auctionKey = d.keys ? await publishedKey(d.keys as Hex, BigInt(auctionId)) : undefined;
+    const kcb = await keysFor(d, auctionId);
+    const auctionKey = kcb ? await publishedKey(kcb.address, BigInt(auctionId)) : undefined;
     const envelope = auctionKey ? sealToAuctionKey(auctionKey, escrow, sealed) : await sealBid(issuer, card, sealed);
     if (auctionKey) console.log("sealed to the auction key (2-of-3 holders, opens only after close)");
     const c = commitment(escrow, BigInt(auctionId), acc.unified.cosmos, toOpening(sealed));
@@ -296,7 +297,8 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     const { bids } = await querySmart<{ bids: Array<{ id: number; bidder: string; envelope: string; commitment: string; self_opening?: unknown }> }>(escrow, {
       bids: { auction_id: Number(auctionId), limit: 40 },
     });
-    const auctionKey = d.keys ? await publishedKey(d.keys as Hex, BigInt(auctionId)) : undefined;
+    const kcs = await keysFor(d, auctionId);
+    const auctionKey = kcs ? await publishedKey(kcs.address, BigInt(auctionId)) : undefined;
     const rebuilt = auctionKey ? await recoverAuctionKey(auctionKey) : undefined;
     if (rebuilt) console.log(`rebuilt the auction key from ${auctionKey!.releasedCount} released shares; anyone can do this now`);
     const openings = bids.map((b) => {
@@ -354,8 +356,9 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
       const acc = await loadAccount(opt.as ?? "operator");
       await openWindow(acc, { txs: 1, gas: 5_000_000n, blocks: 200 });
       const k = await deploy(acc, "SealbookKeys", [need(d, "house", "")]);
+      if (d.keys && !d.keysLegacy) d.keysLegacy = d.keys;
       d.keys = k.address;
-      record(d, "deploy SealbookKeys (2-of-3 key release rule)", k.hash);
+      record(d, "deploy SealbookKeys v2 (2-of-3 release; ML-DSA-87 checked on chain by pqcVerify)", k.hash);
       console.log(`SealbookKeys ${k.address}`);
       return;
     }
@@ -370,20 +373,53 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
       });
       const k = await prepareAuctionKey(auctionId, holders);
       const keysAddr = need(d, "keys", "run  keys deploy  first") as Hex;
-      await openWindow(issuer, { txs: 1, gas: 4_000_000n, blocks: 200, targets: [keysAddr] });
-      const hash = await write(issuer, "SealbookKeys", keysAddr, "publish", [auctionId, k.mlkemPublicKey, k.x25519PublicKey, k.holders, k.shareHashes, k.sealedShares], 4_000_000n);
-      record(d, `publish auction ${auctionId} key (2-of-3: ${names.join(", ")})`, hash);
-      console.log(`auction ${auctionId}: bids now seal to a fresh key whose seed is split 2-of-3 between ${names.join(", ")}; the seed was never stored: ${txLink(hash)}`);
+      const fields = [auctionId, k.mlkemPublicKey, k.x25519PublicKey, k.holders, k.shareHashes, k.sealedShares] as const;
+      const message = await read<Hex>("SealbookKeys", keysAddr, "publishMessage", [...fields]);
+      if ("forged" in opt) {
+        // Q-Day drill: the thief has the issuer's classical key (so the EVM lane
+        // accepts the tx as the issuer) but not their ML-DSA-87 key.
+        const { generatePqcKeypair } = await import("@qorechain/sdk");
+        const { pqSign } = await import("@qorechain/qoresign");
+        const forged = `0x${Buffer.from(pqSign(generatePqcKeypair().secretKey, Buffer.from(message.slice(2), "hex"))).toString("hex")}` as Hex;
+        await openWindow(issuer, { txs: 1, gas: 6_000_000n, blocks: 200, targets: [keysAddr] });
+        const { artifact, walletFor, publicClient } = await import("./evm.js");
+        const hash = await walletFor(issuer).writeContract({ address: keysAddr, abi: artifact("SealbookKeys").abi, functionName: "publish", args: [...fields, forged], gas: 6_000_000n });
+        const r = await publicClient.waitForTransactionReceipt({ hash });
+        if (r.status !== "reverted") throw new Error(`a key signed by the wrong ML-DSA-87 key was ACCEPTED: ${txLink(hash)}`);
+        record(d, `auction ${auctionId}: stolen classical key tries to publish its own auction key, refused by pqcVerify`, hash);
+        console.log(`refused on chain: the issuer's classical key alone cannot publish a key (reverted): ${txLink(hash)}`);
+        return;
+      }
+      const signature = pqSignHex(issuer, message);
+      await openWindow(issuer, { txs: 1, gas: 6_000_000n, blocks: 200, targets: [keysAddr] });
+      const hash = await write(issuer, "SealbookKeys", keysAddr, "publish", [...fields, signature], 6_000_000n);
+      record(d, `publish auction ${auctionId} key (2-of-3: ${names.join(", ")}; issuer ML-DSA-87 signature checked on chain)`, hash);
+      console.log(`auction ${auctionId}: bids now seal to a fresh key whose seed is split 2-of-3 between ${names.join(", ")}; the seed was never stored.`);
+      console.log(`the contract checked the issuer's ML-DSA-87 signature with pqcVerify: ${txLink(hash)}`);
       return;
     }
     if (pos[0] === "release") {
       const usage = "keys release <holder> <auction>";
       const holder = await loadAccount(arg(pos, 1, usage));
       const auctionId = BigInt(arg(pos, 2, usage));
-      const keysAddr = need(d, "keys", "") as Hex;
+      const kc = await keysFor(d, auctionId);
+      if (!kc) throw new Error("no SealbookKeys deployed");
+      const keysAddr = kc.address;
       const { index, share } = await myShare(keysAddr, auctionId, holder);
-      await openWindow(holder, { txs: 1, gas: 500_000n, blocks: 200, targets: [keysAddr] });
-      const hash = await write(holder, "SealbookKeys", keysAddr, "release", [auctionId, index, `0x${Buffer.from(share).toString("hex")}`], 500_000n);
+      const shareHex = `0x${Buffer.from(share).toString("hex")}` as Hex;
+      let hash: Hex;
+      if (kc.legacy) {
+        await openWindow(holder, { txs: 1, gas: 500_000n, blocks: 200, targets: [keysAddr] });
+        const { walletFor, publicClient } = await import("./evm.js");
+        hash = await walletFor(holder).writeContract({ address: keysAddr, abi: LEGACY_KEYS_ABI, functionName: "release", args: [auctionId, index, shareHex], gas: 500_000n });
+        const r = await publicClient.waitForTransactionReceipt({ hash });
+        if (r.status !== "success") throw new Error(`release reverted: ${hash}`);
+      } else {
+        const [, , , hashes] = await read<[Hex, Hex, Hex[], Hex[]]>("SealbookKeys", keysAddr, "keyOf", [auctionId]);
+        const message = await read<Hex>("SealbookKeys", keysAddr, "releaseMessage", [auctionId, index, hashes[index]]);
+        await openWindow(holder, { txs: 1, gas: 2_000_000n, blocks: 200, targets: [keysAddr] });
+        hash = await write(holder, "SealbookKeys", keysAddr, "release", [auctionId, index, shareHex, pqSignHex(holder, message)], 2_000_000n);
+      }
       record(d, `${holder.name} releases share ${index} of auction ${auctionId}`, hash);
       console.log(`share ${index} released by ${holder.name} (the contract only accepts it after close, and only if it matches its commitment): ${txLink(hash)}`);
       return;

@@ -41,10 +41,12 @@ const bytes = (h: string) => Uint8Array.from((h.slice(2).match(/../g) ?? []).map
 
 /** The auction's sealing key, published in SealbookKeys before bidding. */
 export async function auctionKey(id: number): Promise<AuctionKey | null> {
-  if (!DEPLOYMENT.keys) return null;
-  const [pk, x, holders, , , n] = await evm.readContract({ address: DEPLOYMENT.keys, abi: KEYS_ABI, functionName: "keyOf", args: [BigInt(id)] });
-  if (pk === "0x") return null;
-  return { mlkemPublicKey: bytes(pk), x25519PublicKey: bytes(x), holders, releasedCount: Number(n) };
+  for (const address of [DEPLOYMENT.keys, DEPLOYMENT.keysLegacy]) {
+    if (!address) continue;
+    const [pk, x, holders, , , n] = await evm.readContract({ address, abi: KEYS_ABI, functionName: "keyOf", args: [BigInt(id)] });
+    if (pk !== "0x") return { mlkemPublicKey: bytes(pk), x25519PublicKey: bytes(x), holders, releasedCount: Number(n) };
+  }
+  return null;
 }
 
 export const EVM_STATUS = ["none", "open", "settled", "expired"] as const;

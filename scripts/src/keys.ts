@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import { combine, split } from "shamir-secret-sharing";
 import { generateSealKeys, open as openEnvelope, seal, sealKeysFromSeed, toHex, type SealKeyPair } from "@qorechain/qoreseal";
-import { parseAbiItem, type Hex } from "viem";
+import { pqSign } from "@qorechain/qoresign";
+import { parseAbi, parseAbiItem, toHex as viemHex, type Hex } from "viem";
 import type { Account } from "./accounts.js";
 import { NET, SEAL_PURPOSE } from "./config.js";
+import type { Deployment } from "./state.js";
 import { publicClient, read } from "./evm.js";
 import { sealBid as sealToIssuer, openBid as openWithIssuer, checkCard, type RecipientCard, type SealedBid } from "./seal.js";
 import { sealToAddresses } from "@qorechain/qoreseal/network";
@@ -75,6 +77,30 @@ export async function publishedKey(keysContract: Hex, auctionId: bigint): Promis
   if (pk === "0x") return undefined;
   const b = (h: Hex) => Uint8Array.from(Buffer.from(h.slice(2), "hex"));
   return { mlkemPublicKey: b(pk), x25519PublicKey: b(x), holders, shareHashes: hashes, released: released.map(b), releasedCount: Number(count) };
+}
+
+/**
+ * Which SealbookKeys holds this auction's key. New keys always go to the
+ * current contract; auctions published before it stay on the first one.
+ */
+export async function keysFor(d: Deployment, auctionId: bigint | string): Promise<{ address: Hex; legacy: boolean } | undefined> {
+  if (!d.keys) return undefined;
+  const current = { address: d.keys as Hex, legacy: false };
+  if (!d.keysLegacy || (await publishedKey(current.address, BigInt(auctionId)))) return current;
+  const old = { address: d.keysLegacy as Hex, legacy: true };
+  return (await publishedKey(old.address, BigInt(auctionId))) ? old : current;
+}
+
+/** The first SealbookKeys took no ML-DSA-87 signature on release. */
+export const LEGACY_KEYS_ABI = parseAbi(["function release(uint256 auctionId, uint8 index, bytes share)"]);
+
+/**
+ * Sign with the account's ML-DSA-87 key the exact bytes the contract will
+ * check. The contract builds them itself (publishMessage / releaseMessage),
+ * so the client cannot sign something different from what is verified.
+ */
+export function pqSignHex(acc: Account, message: Hex): Hex {
+  return viemHex(pqSign(acc.pq.secretKey, Uint8Array.from(Buffer.from(message.slice(2), "hex"))));
 }
 
 /** A bidder seals to the auction key (not to any person). */

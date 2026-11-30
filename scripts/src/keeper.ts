@@ -11,7 +11,7 @@ import type { Hex } from "viem";
 import { hasAccount, loadAccount } from "./accounts.js";
 import { commands } from "./cli.js";
 import { openWindow, read, write } from "./evm.js";
-import { publishedKey } from "./keys.js";
+import { keysFor, publishedKey } from "./keys.js";
 import { getJson, querySmart } from "./native.js";
 import { loadDeployment } from "./state.js";
 
@@ -70,7 +70,8 @@ async function main() {
       continue;
     }
     // Closed, inside the settlement window.
-    const key = d.keys ? await publishedKey(d.keys as Hex, BigInt(id)) : undefined;
+    const kc = await keysFor(d, BigInt(id));
+    const key = kc ? await publishedKey(kc.address, BigInt(id)) : undefined;
     if (key && key.releasedCount < 2) {
       for (let i = 0; i < 3 && key.releasedCount < 2; i++) {
         if (key.released[i].length > 0) continue;

@@ -440,3 +440,196 @@ fn bid_cap_is_enforced() {
     }
     assert_eq!(err(t.lock(1, &a, &Env::opening(100, 1, 0), 1)), ContractError::TooManyBids(40));
 }
+
+// ------------------------------------------------------------------------
+// Property tests: thousands of random auctions, checked against invariants
+// that must hold for every one of them. A small fixed-seed generator keeps
+// the runs reproducible without extra dependencies in the contract build.
+
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        // xorshift64*
+        self.0 ^= self.0 >> 12;
+        self.0 ^= self.0 << 25;
+        self.0 ^= self.0 >> 27;
+        self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+    fn range(&mut self, lo: u64, hi: u64) -> u64 {
+        lo + self.next() % (hi - lo + 1)
+    }
+    fn chance(&mut self, percent: u64) -> bool {
+        self.next() % 100 < percent
+    }
+}
+
+#[test]
+fn property_allocation_invariants_hold_for_random_books() {
+    use crate::logic::{allocate, ValidBid};
+    let mut rng = Rng(0x5EA1_B00C);
+    for case in 0..20_000 {
+        let supply = rng.range(1, 500) as u128;
+        let n = rng.range(0, 12);
+        let bids: Vec<ValidBid> = (0..n)
+            .map(|i| ValidBid { bid_id: i + 1, price: (rng.range(1, 40) as u128).into(), qty: (rng.range(1, 120) as u128).into() })
+            .collect();
+        let a = allocate(supply.into(), &bids);
+        let demand: u128 = bids.iter().map(|b| b.qty.u128()).sum();
+        let filled: u128 = a.fills.iter().map(|(_, q)| q.u128()).sum();
+
+        // Never oversold; sells everything it can.
+        assert_eq!(a.sold.u128(), filled, "case {case}");
+        assert_eq!(a.sold.u128(), supply.min(demand), "case {case}");
+        let mut partial = 0;
+        for (id, q) in &a.fills {
+            let b = bids.iter().find(|b| b.bid_id == *id).unwrap();
+            assert!(!q.is_zero() && *q <= b.qty, "case {case}: fill out of range");
+            // Every winner bid at least the clearing price, which they all pay.
+            assert!(b.price >= a.clearing_price, "case {case}: winner below clearing price");
+            if *q < b.qty {
+                partial += 1;
+            }
+        }
+        // At most one bid (the marginal one) is partly filled.
+        assert!(partial <= 1, "case {case}: {partial} partial fills");
+        for b in &bids {
+            let won = a.fills.iter().find(|(id, _)| *id == b.bid_id).map(|(_, q)| q.u128()).unwrap_or(0);
+            // Price priority: any bid above the clearing price is filled in full.
+            if b.price > a.clearing_price && !a.fills.is_empty() {
+                assert_eq!(won, b.qty.u128(), "case {case}: higher bid not filled");
+            }
+            // Nobody below the clearing price wins.
+            if b.price < a.clearing_price {
+                assert_eq!(won, 0, "case {case}: lower bid won");
+            }
+        }
+        // Time priority at the same price: a later bid only gets bonds once
+        // every earlier bid at that price is filled in full.
+        for later in &bids {
+            let later_won = a.fills.iter().any(|(id, _)| *id == later.bid_id);
+            if !later_won {
+                continue;
+            }
+            for earlier in bids.iter().filter(|e| e.price == later.price && e.bid_id < later.bid_id) {
+                let got = a.fills.iter().find(|(id, _)| *id == earlier.bid_id).map(|(_, q)| q.u128()).unwrap_or(0);
+                assert_eq!(got, earlier.qty.u128(), "case {case}: later bid served before an earlier one at the same price");
+            }
+        }
+        // The order bids arrive in cannot change prices or totals.
+        let mut shuffled = bids.clone();
+        for i in (1..shuffled.len()).rev() {
+            let j = rng.range(0, i as u64) as usize;
+            shuffled.swap(i, j);
+        }
+        let b2 = allocate(supply.into(), &shuffled);
+        assert_eq!((b2.clearing_price, b2.sold), (a.clearing_price, a.sold), "case {case}: order changed the result");
+        let (mut f1, mut f2) = (a.fills.clone(), b2.fills.clone());
+        f1.sort();
+        f2.sort();
+        assert_eq!(f1, f2, "case {case}: order changed the fills");
+    }
+}
+
+#[test]
+fn property_random_auctions_conserve_cash_and_report_exactly_what_moved() {
+    let mut rng = Rng(0xA0C7_1015);
+    let mut t = setup();
+    let seeds = [0xA1u8, 0xA2, 0xA3, 0xA4, 0xA5];
+    for auction_id in 1..=300u64 {
+        t.at(START);
+        let supply = rng.range(1, 200) as u128;
+        let min_price = rng.range(1, 20) as u128;
+        let msg = ExecuteMsg::OpenAuction {
+            auction_id,
+            issuer_payout: t.issuer.to_string(),
+            supply: supply.into(),
+            min_price: min_price.into(),
+            close_time: CLOSE,
+            finalize_deadline: DEADLINE,
+        };
+        t.app.execute_contract(t.controller.clone(), t.escrow.clone(), &msg, &[]).unwrap();
+
+        let escrow = t.escrow.clone();
+        let issuer = t.issuer.clone();
+        let escrow_before = t.balance(&escrow);
+        let issuer_before = t.balance(&issuer);
+        let before: Vec<u128> = seeds.iter().map(|s| t.balance(&t.bidder(*s))).collect();
+
+        // Random book: honest bids, under-locked bids, bids under the minimum.
+        let mut book = Vec::new();
+        for _ in 0..rng.range(0, 8) {
+            let who = seeds[rng.range(0, 4) as usize];
+            let price = rng.range(1, 30) as u128;
+            let qty = rng.range(1, 80) as u128;
+            let cost = price * qty;
+            let locked = if rng.chance(15) { cost.saturating_sub(1).max(1) } else { cost + rng.range(0, 200) as u128 };
+            let o = Env::opening(price, qty, rng.range(1, 250) as u8);
+            let bidder = t.bidder(who);
+            t.lock(auction_id, &bidder, &o, locked).unwrap();
+            book.push((bidder, o, locked));
+        }
+
+        t.at(CLOSE);
+        let mut openings = Vec::new();
+        for (i, (bidder, o, _)) in book.iter().enumerate() {
+            let bid_id = i as u64 + 1;
+            if rng.chance(20) {
+                // The bidder reveals; the settler then passes nothing.
+                t.app
+                    .execute_contract(bidder.clone(), escrow.clone(), &ExecuteMsg::SelfReveal { auction_id, bid_id, opening: o.clone() }, &[])
+                    .unwrap();
+                openings.push(BidOpening { bid_id, opening: None });
+            } else if rng.chance(10) {
+                openings.push(BidOpening { bid_id, opening: None }); // unreadable: refunded
+            } else {
+                openings.push(some(bid_id, o));
+            }
+        }
+        let res = t.finalize(auction_id, openings).unwrap();
+        let a = t.auction(auction_id);
+        assert_eq!(a.status, AuctionStatus::Settled);
+
+        // Cash: the escrow keeps nothing from this auction, the issuer gets
+        // exactly clearing price x sold, and every bidder pays only for bonds won.
+        let locked_total: u128 = book.iter().map(|b| b.2).sum();
+        assert_eq!(t.balance(&escrow), escrow_before, "auction {auction_id}: escrow kept cash");
+        let paid_to_issuer = t.balance(&issuer) - issuer_before;
+        assert_eq!(paid_to_issuer, a.clearing_price.u128() * a.sold.u128(), "auction {auction_id}");
+        assert!(a.sold.u128() <= supply);
+        let mut paid_by_bidders = 0u128;
+        for (i, s) in seeds.iter().enumerate() {
+            let now = t.balance(&t.bidder(*s));
+            paid_by_bidders += before[i] - now; // lock and refund net out
+        }
+        assert_eq!(paid_by_bidders, paid_to_issuer, "auction {auction_id}: cash created or lost");
+        let _ = locked_total;
+
+        let mut won_total = 0u128;
+        for (i, (_, o, locked)) in book.iter().enumerate() {
+            let b = t.bid(auction_id, i as u64 + 1);
+            let valid = o.price.u128() >= min_price && o.price.u128() * o.qty.u128() <= *locked;
+            match b.status {
+                BidStatus::Won { qty, paid } => {
+                    assert!(valid, "auction {auction_id}: invalid bid won");
+                    assert!(qty <= o.qty && o.price >= a.clearing_price);
+                    assert_eq!(paid.u128(), qty.u128() * a.clearing_price.u128());
+                    won_total += qty.u128();
+                }
+                BidStatus::Lost | BidStatus::Invalid => {}
+                other => panic!("auction {auction_id}: bid left in state {other:?}"),
+            }
+        }
+        assert_eq!(won_total, a.sold.u128());
+
+        // The reply the EVM lane delivers bonds from says exactly the same.
+        let data = res.data.unwrap();
+        assert_eq!(&data[..32], &SETTLEMENT_MAGIC);
+        let r = &data[32..];
+        assert_eq!(word(r, 0), a.clearing_price.u128());
+        assert_eq!(word(r, 1), a.sold.u128());
+        let n = word(r, 4) as usize;
+        let reported: u128 = (0..n).map(|k| word(r, 6 + n + k)).sum();
+        assert_eq!(reported, a.sold.u128(), "auction {auction_id}: reply disagrees with the payout");
+    }
+}
