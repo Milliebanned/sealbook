@@ -13,11 +13,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
  */
 
 const CHAPTERS = [
-  { from: 0.03, to: 0.17, title: "Your bid, sealed.", line: "Price and quantity are sealed in your browser with ML-KEM-1024. A copy recorded today stays unreadable after Q-Day." },
+  { from: 0.03, to: 0.17, title: "Your bid, sealed.", line: "Price and quantity are sealed in your browser with ML-KEM-1024, then time-locked with drand to the moment bidding closes." },
   { from: 0.19, to: 0.35, title: "Locked by post-quantum signatures.", line: "Your cash waits on QoreChain's Native lane, where every transaction needs an ML-DSA-87 signature." },
-  { from: 0.37, to: 0.53, title: "Nobody opens it early. Not even us.", line: "The auction key is split between three holders. The chain lets two of them release it only after bidding closes." },
+  { from: 0.37, to: 0.53, title: "Nobody opens it early. Not even us.", line: "Every bid is time-locked to the drand round after close. Before that round exists, even all of our key shares open nothing." },
   { from: 0.55, to: 0.73, title: "One transaction. Two machines.", line: "The bond moves on the EVM lane, the cash on the Native lane, through the CrossVM bridge. Both, or neither." },
-  { from: 0.75, to: 0.89, title: "A stolen key moves nothing.", line: "We published a funded account's classical key. Every attack with it was refused by the chain." },
+  { from: 0.75, to: 0.89, title: "A stolen key moves nothing.", line: "We published a funded account's classical key. Every three hours a bot attacks with it; the chain has refused every attempt." },
 ];
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -51,21 +51,42 @@ function textTexture(lines: { text: string; size: number; weight?: number; color
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 16;
   return t;
 }
 
+/** Lane labels lie flat on the glass and are seen at a steep angle: draw them large, filter them hard. */
 function labelTexture(text: string, color: string) {
   const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 128;
+  c.width = 2048;
+  c.height = 256;
   const g = c.getContext("2d")!;
-  g.font = "600 56px Inter, system-ui, sans-serif";
+  g.font = "700 116px Inter, system-ui, sans-serif";
   g.fillStyle = color;
-  g.fillText(text, 8, 84);
+  g.fillText(text, 16, 170);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 16;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
   return t;
+}
+
+/** A rounded, bevelled slab: edges that catch the light, unlike a box. */
+function slab(w: number, h: number, depth: number, r: number) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -h / 2);
+  s.lineTo(w / 2 - r, -h / 2);
+  s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+  s.lineTo(w / 2, h / 2 - r);
+  s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+  s.lineTo(-w / 2 + r, h / 2);
+  s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+  s.lineTo(-w / 2, -h / 2 + r);
+  s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 12 });
+  g.translate(0, 0, -depth / 2);
+  return g;
 }
 
 
@@ -211,9 +232,19 @@ export function ScrollStory() {
     const envelope = new THREE.Group();
     const satin = new THREE.MeshPhysicalMaterial({ color: 0x07090a, roughness: 0.38, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.25, sheen: 0.55, sheenRoughness: 0.3, sheenColor: new THREE.Color(0x2fbfad) });
     const satinIn = new THREE.MeshPhysicalMaterial({ color: 0x111416, roughness: 0.6, sheen: 0.4, sheenColor: new THREE.Color(0x2fbfad), side: THREE.DoubleSide });
-    const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.52, 0.03), satinIn);
-    const front = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.95, 0.03), satin);
+    const back = new THREE.Mesh(slab(2.4, 1.52, 0.02, 0.06), satinIn);
+    const front = new THREE.Mesh(slab(2.4, 0.95, 0.02, 0.05), satin);
     front.position.set(0, -0.285, 0.035);
+    // The pocket's folds: two creases from the bottom corners, the way a real envelope reads.
+    const foldMat = new THREE.LineBasicMaterial({ color: 0x5fd9c8, transparent: true, opacity: 0.55 });
+    const folds = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-1.17, -0.46, 0.03), new THREE.Vector3(0, 0.12, 0.03),
+        new THREE.Vector3(1.17, -0.46, 0.03), new THREE.Vector3(0, 0.12, 0.03),
+      ]),
+      foldMat,
+    );
+    front.add(folds);
     const flapShape = new THREE.Shape();
     flapShape.moveTo(-1.2, 0);
     flapShape.lineTo(1.2, 0);
@@ -343,7 +374,7 @@ export function ScrollStory() {
       // camera: front, then above the lanes, then front again
       const above = ease(seg(p, 0.19, 0.27)) * (1 - ease(seg(p, 0.73, 0.78)));
       const z = narrow ? 11.5 : 8.5;
-      camera.position.set(mix(0, 0, above), mix(0.4, 5.2, above), mix(z, z + 2.4, above));
+      camera.position.set(0, mix(0.4, narrow ? 9.5 : 5.2, above), mix(z, z + (narrow ? 6 : 2.4), above));
       camera.lookAt(0, mix(0, 0.9, up * above), 0);
 
       // card and envelope
@@ -371,10 +402,10 @@ export function ScrollStory() {
         seal.scale.setScalar(mix(0.01, 0.62 * envelope.scale.x, stamp) * (1 - toRing));
       } else {
         const appear = ease(seg(p, 0.74, 0.79));
-        seal.position.set(0, mix(0.2, 0.95, rest), 0);
+        seal.position.set(0, mix(0.2, 0.55, rest), 0);
         const turn = ease(seg(p, 0.9, 0.96));
         seal.rotation.set(0.12 * Math.sin(idle * 0.7), 0.35 * Math.sin(idle * 0.5) + turn * Math.PI * 2, 0.05 * Math.sin(idle * 0.4));
-        seal.scale.setScalar(mix(0.01, 2.2, appear) * mix(1, 0.72, rest));
+        seal.scale.setScalar(mix(0.01, 2.2, appear) * mix(1, 0.55, rest));
       }
 
       // key ring arcs around the landed envelope, seen from above

@@ -202,11 +202,14 @@ export default function App() {
   }
 
   const auctionId = route.match(/^#\/a\/(\d+)/)?.[1];
-  const isLanding = route === "#/" || route === "#" || route === "";
+  // Plain anchors (#faq, #how) belong to the landing page; app routes start with "#/".
+  const isLanding = route === "#/" || route === "#" || route === "" || !route.startsWith("#/");
 
   useEffect(() => {
     document.body.classList.toggle("on-landing", isLanding);
-    if (!route.startsWith("#/a/")) scrollTo({ top: 0 });
+    if (isLanding && route.length > 1 && !route.startsWith("#/")) {
+      setTimeout(() => document.getElementById(route.slice(1))?.scrollIntoView(), 300);
+    } else if (!route.startsWith("#/a/")) scrollTo({ top: 0 });
   }, [isLanding, route]);
 
   if (isLanding) return <Landing wallet={wallet} onConnect={onConnect} connectError={err} />;

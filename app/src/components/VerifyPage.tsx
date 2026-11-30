@@ -31,6 +31,14 @@ const SCENES: { title: string; proves: string; steps: [string, string][] }[] = [
     ],
   },
   {
+    title: "Nobody reads a bid early, us included",
+    proves: "Each bid is time-locked with drand to the round after close, with the ML-KEM envelope inside. Before close, reading it was refused even with every key share; after close the public round removed the lock and the shares opened the rest.",
+    steps: [
+      ["auction 12: browser bid, sealed with ML-KEM and time-locked with drand", "A time-locked bid, placed through the website"],
+      ["settle auction 12 (both lanes, one tx)", "After close: unlocked, opened and settled"],
+    ],
+  },
+  {
     title: "Bids open only after close",
     proves: "Each holder releases a share only after the chain's clock passes the close, with an ML-DSA-87 signature; two shares rebuild the key.",
     steps: [

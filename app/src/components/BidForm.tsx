@@ -82,8 +82,9 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
       <h2>Place a sealed bid</h2>
       <p className="quiet">
         Nobody, including the issuer, can read your bid before bidding closes. Your price and quantity are sealed in this browser
-        with ML-KEM-1024 to a key whose secret is split between three holders; the chain lets them release it only after close,
-        and two are needed. Only a commitment and the locked cash are public.
+        with ML-KEM-1024 to a key whose secret is split between three holders, then time-locked with drand to the round after close. Before
+        that round exists nobody can open it, not even with every key share; after close two of the three holders release the key. Only a
+        commitment and the locked cash are public.
       </p>
       <div className="grid3">
         <label>

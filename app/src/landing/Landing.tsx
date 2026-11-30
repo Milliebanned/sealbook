@@ -3,6 +3,10 @@ import { REPO, short } from "../lib/config";
 import type { Connected } from "../lib/wallet";
 import { LiquidCanvas } from "./LiquidCanvas";
 import { Seal } from "./Seal";
+import { ProofStrip } from "./ProofStrip";
+import { Faq } from "./Faq";
+import { qorexAvailable } from "../lib/wallet";
+import { QOREX_DOWNLOAD_URLS } from "@qorechain/qorex-types";
 
 // The 3D story pulls in three.js; load it after the hero is on screen.
 const ScrollStory = lazy(() => import("./ScrollStory").then((m) => ({ default: m.ScrollStory })));
@@ -53,23 +57,35 @@ export function Landing({ wallet, onConnect, connectError }: { wallet: Connected
               <span className="pill-btn ghost connected" title={wallet.address}>
                 <i className="dot-live" /> {short(wallet.address, 5)} · {wallet.pqRegistered ? "ML-DSA-87 ✓" : "no PQ key yet"}
               </span>
-            ) : (
+            ) : qorexAvailable() ? (
               <button className="pill-btn ghost" onClick={onConnect}>
                 Connect QoreX
               </button>
+            ) : (
+              <a className="pill-btn ghost" href="#/verify">
+                Verify it yourself
+              </a>
             )}
           </div>
           {connectError && <p className="hero-error">{connectError}</p>}
+          {!wallet && !qorexAvailable() && (
+            <p className="hero-note">
+              Looking needs no wallet. To bid, get{" "}
+              <a href={QOREX_DOWNLOAD_URLS.chrome} target="_blank" rel="noreferrer">
+                QoreX
+              </a>{" "}
+              and switch it to Testnet.
+            </p>
+          )}
         </div>
-        <div className="scroll-cue" aria-hidden="true">
-          <span>scroll</span>
-          <i />
-        </div>
+        <ProofStrip />
       </header>
 
       <Suspense fallback={<div className="story" />}>
         <ScrollStory />
       </Suspense>
+
+      <Faq />
 
       <footer className="l-foot">
         <span>

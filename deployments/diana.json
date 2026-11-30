@@ -48,7 +48,11 @@
     "auction 3: carol reveals her own bid after close": "DCB6DE664D9429C14C2703D7D40971497CFE51D4B323892BD22128F3F6474152",
     "auction 4 missed its deadline: alice reclaims the locked cash": "F758852B1981A822D648591B518B4C0EDDBF208D082039839022FC126797AB1E",
     "create auction 12 (EVM + Native in one tx)": "0xd654fb576215562bcedb6d3aeb565ac02d61b4741104c00cb70a01bdae7ad9dc",
-    "publish auction 12 key (2-of-3: issuer, operator, warden; issuer ML-DSA-87 signature checked on chain)": "0xb79cc5f58c56417655f97df5ac15b0d3134dceb9b23b2cebfc1c55bf9adf6ebc"
+    "publish auction 12 key (2-of-3: issuer, operator, warden; issuer ML-DSA-87 signature checked on chain)": "0xb79cc5f58c56417655f97df5ac15b0d3134dceb9b23b2cebfc1c55bf9adf6ebc",
+    "operator releases share 1 of auction 12": "0x891409abdbddbeaf544a55a7495903e7665cecfa70a1f64d26d3ec08b385825b",
+    "warden releases share 2 of auction 12": "0xd5df3b7d0bd12f39f387ee3bfb1212b0ef765a46a4b6585f8e63056d19655d59",
+    "settle auction 12 (both lanes, one tx)": "0x8d080c78eac593ce4c795261d4125ee3c59b53ff35f180d03f91a3be091d8eb7",
+    "auction 12: browser bid, sealed with ML-KEM and time-locked with drand": "414B3FFF58AEEFA6915F187F2A0924B6FFB66A788872C380173707F4CFA0B0D6"
   },
   "escrowCodeHash": "b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661",
   "issuer": "qor1pnsv95m0ed3r3frl66zs6kncc0pq2nkewwl5wn",

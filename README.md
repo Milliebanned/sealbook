@@ -8,17 +8,13 @@ Sealbook is a sealed-bid issuance desk for tokenized bonds on QoreChain, built f
 - **Verify it yourself, no wallet:** https://milliebanned.github.io/sealbook/#/verify
 - **Q-Day drill, attack log:** https://milliebanned.github.io/sealbook/#/drill
 
-## Judge it in five minutes
+## Check it in three steps (no wallet needed)
 
-1. Open the **Verify** page. Every line is read live from the chain:
-   - the escrow code on chain is the reproducible build of `native/`
-   - the escrow has no admin
-   - its only controller is SealbookHouse
-   - it is on the CrossVM bridge allowlist
-   - the bond refuses holders without an ML-DSA-87 key
-2. Open the **Q-Day drill** page. We published the classical key of a funded account; seven attacks with that key alone all failed. The answers are the chain's own error codes.
-3. Open an auction. The EVM lane and the Native lane sit side by side, and each settled auction shows the one transaction that moved both.
-4. Read the transactions in [`deployments/diana.json`](deployments/diana.json). Every address and hash is there.
+1. **[Verify](https://milliebanned.github.io/sealbook/#/verify).** Every line is read from the chain: the escrow code is the reproducible build of `native/`, it has no admin, its only controller is SealbookHouse, governance listed it on the CrossVM bridge, the bond refuses holders without an ML-DSA-87 key, and a stolen classical key was refused when it tried to swap the sealing key. Below that, every claim is grouped with the transactions that prove it.
+2. **[A settled auction](https://milliebanned.github.io/sealbook/#/app).** Open one and follow its settlement transaction: the bonds moved on the EVM lane and the cash on the Native lane, in one transaction. The book shows each bid as it was opened at settlement.
+3. **[The Q-Day drill](https://milliebanned.github.io/sealbook/#/drill).** We published the classical key of a funded account. Every three hours a bot tries everything that key alone can do; each refusal is shown with the chain's own answer and the reason in plain words.
+
+To bid yourself: install QoreX, switch it to Testnet, take test QOR from the faucet, register your ML-DSA-87 key, and open an auction that is taking bids. Every address and hash is in [`deployments/diana.json`](deployments/diana.json). The [FAQ](https://milliebanned.github.io/sealbook/#faq) is at the end of the home page.
 
 ## The problem
 
@@ -27,7 +23,7 @@ When an asset and its payment live on different ledgers, settlement is either tr
 - every **Native** transaction must carry a hybrid secp256k1 + ML-DSA-87 signature
 - the **EVM** lane is classical inside a window that only an ML-DSA-87 signature can open
 
-Sealed-bid issuance adds a second problem: bids recorded today must stay unreadable after Q-Day.
+Sealed-bid issuance adds a second problem: nobody, the issuer and the platform included, may read a bid before bidding closes. Not with a quantum computer, and not by holding the keys.
 
 ## How Sealbook works
 
@@ -45,14 +41,18 @@ Sealed-bid issuance adds a second problem: bids recorded today must stay unreada
  └──────────────────────┘                      └─────────────────────────────┘
  ┌──────────────────────┐
  │ SealbookKeys         │  per-auction ML-KEM-1024 key, seed split 2-of-3,
- │                      │  shares released only after close (chain clock)
+ │                      │  shares released only after close (chain clock),
+ │                      │  each release ML-DSA-87 signed (pqcVerify)
  └──────────────────────┘
+   every bid envelope = drand time-lock( ML-KEM-1024( {price, qty, salt} ) )
 ```
 
 1. **Issue.** The issuer creates an auction on SealbookHouse. One EVM transaction locks the bonds and opens the auction in the Native escrow through the bridge.
 2. **Seal the key.** A fresh ML-KEM-1024 + X25519 key is published for the auction. Its 32-byte seed is split 2-of-3 with an audited Shamir library; each share is sealed with QoreSeal to a key holder's registered ML-KEM-1024 key. The seed is never stored.
-3. **Bid.** In the browser, the bidder seals `{price, qty, salt}` to the auction key and computes a SHA-256 commitment. The binding: `sealbook.bid.v1`, the escrow, the auction, the bidder, price, quantity and salt. QoreX then signs a Native transaction that locks the cash and stores the envelope and the commitment. Over-locking hides the size of a bid.
-4. **Close.** SealbookKeys accepts a key holder's share only after the chain's clock passes the close, and only if it matches its committed hash. Once two shares are out, anyone can rebuild the key, open every envelope and check it against its commitment.
+3. **Bid.** In the browser, the bidder seals `{price, qty, salt}` to the auction key, then time-locks that envelope with [drand](https://drand.love) (tlock, quicknet) to the first round after close, and computes a SHA-256 commitment. The binding: `sealbook.bid.v1`, the escrow, the auction, the bidder, price, quantity and salt. QoreX then signs a Native transaction that locks the cash and stores the envelope and the commitment. Over-locking hides the size of a bid.
+4. **Close.** The drand round after close is published by the League of Entropy (independent organisations), so anyone can now remove the time-lock. SealbookKeys accepts a key holder's share only after the chain's clock passes the close, only if it matches its committed hash, and only with that holder's ML-DSA-87 signature. Once two shares are out, anyone can rebuild the key, open every envelope and check it against its commitment.
+
+   Why two layers: we deal the auction key and run all three holders in this demo, so the key alone would let us read bids early. The time-lock stops that: before close the drand round does not exist, so even every key share opens nothing (`npm run sb -- peek <auction>` tries, and is refused). The ML-KEM layer is the post-quantum one: drand's time-lock rests on pairing-based cryptography, which a quantum computer could break, and then the bids would still be sealed to the auction key.
 5. **Settle, one transaction.** SealbookHouse calls `finalize` on the escrow through the bridge:
    - The escrow checks every opening and computes a uniform clearing price (price-time priority).
    - It pays the issuer and refunds every bidder the difference.
@@ -70,7 +70,7 @@ Sealed-bid issuance adds a second problem: bids recorded today must stay unreada
 | open an EVM window, or send on the EVM lane | a window can only be opened with the ML-DSA-87 signature; without one the EVM lane refuses the account |
 | replace the ML-DSA-87 key | key maintenance from a keyed account needs its hybrid signature |
 | redirect a settlement | bonds only go to each bidder's own 20-byte account; cash only to the issuer payout fixed at creation or back to the bidder |
-| read bids early | bids are sealed to a key that two of three holders release only after close; ML-KEM-1024 keeps recorded copies unreadable after Q-Day |
+| read bids early | every bid is time-locked with drand to the round after close (which does not exist before close, for anyone) and sealed inside with ML-KEM-1024 to a key that two of three holders release only after close |
 | publish an auction key of their own, to read every bid | `SealbookKeys` only accepts a key signed with the issuer's ML-DSA-87 key, checked on chain by `pqcVerify` against the key in `pqcKeyStatus` (the EVM lane alone checks only the classical signature) |
 | release a share as a key holder | each release needs that holder's ML-DSA-87 signature over the share, checked by `pqcVerify` |
 | hold or receive bonds without a PQ key | QBond checks `pqcKeyStatus` on every transfer and fails closed |
@@ -180,7 +180,8 @@ cd app && npm install && npm run dev    # the web app
 ## Honest limits
 
 - **Testnet only.** Cross-VM calls are paused on mainnet, and the PQC precompiles are not active there yet.
-- **The 2-of-3 key holders are separate accounts run by the Sealbook team in this demo.** In production they would be independent parties. The setup is trusted: the dealer generates the seed and must discard it, which the script does in memory.
+- **The 2-of-3 key holders are separate accounts run by the Sealbook team in this demo,** and the issuer deals the key. That no longer lets us read bids early, because of the drand time-lock; it does mean we could refuse to release shares after close. Bidders are covered: they can reveal their own bids, and if nobody settles, everyone reclaims their cash. In production the holders would be independent parties.
+- **The time-lock trusts drand** (a threshold network: a majority of its members would have to collude) and its pairing-based cryptography, which is not post-quantum. A quantum attacker during bidding would still face the ML-KEM layer.
 - **QoreX cannot sign EVM transactions from a page yet,** so auctions are opened and settled by the keeper or the CLI. Bidding, self-reveal and reclaim are done in the browser with QoreX.
 - **Demo auctions are seeded with two demo bidders (alice and bob)** so every visitor sees a real settlement. They are listed as such in `deployments/diana.json`.
 - At most 40 bids per auction, to bound settlement gas.
