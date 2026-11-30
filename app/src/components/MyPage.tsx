@@ -9,75 +9,139 @@ interface Row {
   bid: NativeBid;
 }
 
-/** The connected account on both lanes: bonds on EVM, cash and bids on Native. */
+/** The demo bidders the keeper bids with, so anyone can look without a wallet. */
+const DEMO: [string, string][] = [
+  ["alice", "qor1lz3m6g5ffe7hrdjtyvaxlht3p97q8e7zca0cyk"],
+  ["bob", "qor1svr9rklsf396cndy7360v6rkhekat7qvmvct4j"],
+  ["carol", "qor1js8tawl0mcxvdpk5v9gdx4nuqqjlrwfa5t23yp"],
+];
+
+function valid(a: string): boolean {
+  try {
+    parseAddress(a);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Any account on both lanes: bonds on EVM, cash and bids on Native. */
 export function MyPage({ wallet }: { wallet: Connected | null }) {
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [input, setInput] = useState("");
   const [bonds, setBonds] = useState<bigint | null>(null);
   const [qor, setQor] = useState<bigint | null>(null);
-  const [rows, setRows] = useState<Row[]>([]);
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const address = viewing ?? wallet?.address ?? null;
+  const own = !!wallet && address === wallet.address;
 
   useEffect(() => {
-    if (!wallet) return;
+    if (!address) return;
+    setBonds(null);
+    setQor(null);
+    setRows(null);
     (async () => {
-      const evmAddr = parseAddress(wallet.address).hex as `0x${string}`;
+      const evmAddr = parseAddress(address).hex as `0x${string}`;
       if (DEPLOYMENT.bond) setBonds(await evm.readContract({ address: DEPLOYMENT.bond, abi: BOND_ABI, functionName: "balanceOf", args: [evmAddr] }));
-      setQor(await balance(wallet.address));
+      setQor(await balance(address));
       const out: Row[] = [];
       for (const a of await evmAuctions()) {
-        for (const b of await nativeBids(a.id).catch(() => [])) if (b.bidder === wallet.address) out.push({ auction: a.id, bid: b });
+        for (const b of await nativeBids(a.id).catch(() => [])) if (b.bidder === address) out.push({ auction: a.id, bid: b });
       }
       setRows(out);
     })();
-  }, [wallet]);
+  }, [address]);
 
-  if (!wallet) return <p className="muted">Connect QoreX to see your bonds and bids.</p>;
+  const picker = (
+    <div className="viewer">
+      <span className="quiet small">{wallet ? "Or look at" : "No wallet needed to look:"}</span>
+      {wallet && (
+        <button className={`chip ${own ? "on" : ""}`} onClick={() => setViewing(null)}>
+          my account
+        </button>
+      )}
+      {DEMO.map(([name, a]) => (
+        <button key={a} className={`chip ${address === a ? "on" : ""}`} onClick={() => setViewing(a)}>
+          {name} (demo bidder)
+        </button>
+      ))}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid(input.trim())) setViewing(input.trim());
+        }}
+      >
+        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="any qor1… address" />
+        <button className="chip" disabled={!valid(input.trim())}>
+          View
+        </button>
+      </form>
+    </div>
+  );
 
   return (
-    <div>
-      <h2>My bonds</h2>
-      <div className="pillars">
-        <div className="card">
-          <div className="lane-tag">EVM lane</div>
-          <h3>{bonds === null ? "…" : bonds.toString()} bonds</h3>
-          <p className="muted small">QBond, held at the same account as your qor1 address. Only accounts with an ML-DSA-87 key can hold it.</p>
-        </div>
-        <div className="card">
-          <div className="lane-tag native">Native lane</div>
-          <h3>{qor === null ? "…" : fmtQor(qor)}</h3>
-          <p className="muted small">Your QOR. Locked bid cash is held by the escrow until settlement or reclaim.</p>
-        </div>
+    <div className="page">
+      <div className="page-head">
+        <span className="eyebrow">{own ? "My bonds" : "Accounts"}</span>
+        <h1>
+          Bonds on one lane.
+          <br />
+          <span className="accent">Cash on the other.</span>
+        </h1>
       </div>
-      <div className="card">
-        <h3>My bids</h3>
-        {rows.length === 0 ? (
-          <p className="muted">No bids from this account yet.</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Auction</th>
-                <th>Bid</th>
-                <th>Locked</th>
-                <th>Outcome</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ auction, bid }) => (
-                <tr key={`${auction}-${bid.id}`}>
-                  <td>
-                    <a href={`#/a/${auction}`}>#{auction}</a>
-                  </td>
-                  <td>{bid.id}</td>
-                  <td>{fmtQor(bid.locked)}</td>
-                  <td>
-                    {statusLabel(bid.status)}
-                    {typeof bid.status === "object" && ` (paid ${fmtQor(bid.status.won.paid)}, refunded ${fmtQor(BigInt(bid.locked) - BigInt(bid.status.won.paid))})`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      {picker}
+      {!address ? (
+        <p className="quiet">Connect QoreX to see your own bonds and bids, or pick a demo bidder above.</p>
+      ) : (
+        <>
+          <p className="quiet small mono">{address}</p>
+          <div className="figures">
+            <div>
+              <b>{bonds === null ? "…" : bonds.toString()}</b>
+              <span>bonds (QBond, EVM lane)</span>
+            </div>
+            <div>
+              <b>{qor === null ? "…" : fmtQor(qor)}</b>
+              <span>balance (Native lane)</span>
+            </div>
+            <div>
+              <b>{rows === null ? "…" : rows.length}</b>
+              <span>bids placed</span>
+            </div>
+            <div>
+              <b>{rows === null ? "…" : rows.filter((r) => typeof r.bid.status === "object").length}</b>
+              <span>bids that won bonds</span>
+            </div>
+          </div>
+          <section className="block">
+            <h2>Bids</h2>
+            {rows === null ? (
+              <p className="quiet">Reading both lanes…</p>
+            ) : rows.length === 0 ? (
+              <p className="quiet">No bids from this account yet.</p>
+            ) : (
+              <ol className="rows">
+                {rows.map(({ auction, bid }) => (
+                  <li key={`${auction}-${bid.id}`}>
+                    <a href={`#/a/${auction}`}>
+                      Auction {auction} · bid {bid.id}
+                    </a>
+                    <span className="quiet">locked {fmtQor(bid.locked)}</span>
+                    <span>{statusLabel(bid.status)}</span>
+                    <span className="quiet">
+                      {typeof bid.status === "object"
+                        ? `refunded ${fmtQor(BigInt(bid.locked) - BigInt(bid.status.won.paid))}`
+                        : bid.status === "lost" || bid.status === "invalid"
+                          ? `refunded ${fmtQor(bid.locked)}`
+                          : ""}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

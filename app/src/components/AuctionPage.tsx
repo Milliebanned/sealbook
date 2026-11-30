@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  ago,
   auctionKey,
+  snapshot,
+  utc,
   type AuctionKey,
   bondInfo,
   evmAuction,
@@ -11,13 +14,12 @@ import {
   type NativeAuction,
   type NativeBid,
 } from "../lib/chain";
-import { DEPLOYMENT, addrUrl, fmtQor, short } from "../lib/config";
+import { DEPLOYMENT, addrUrl, fmtQor, short, txUrl } from "../lib/config";
 import { myBids } from "../lib/mybids";
 import { executeEscrow, type Connected } from "../lib/wallet";
 import { BidForm } from "./BidForm";
 import { Seal } from "../landing/Seal";
 
-const when = (t: number) => new Date(t * 1000).toLocaleString();
 
 function useNow() {
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
@@ -43,6 +45,8 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
   const [bond, setBond] = useState<{ name: string; symbol: string; faceValue: bigint } | null>(null);
   const [msg, setMsg] = useState("");
   const [key, setKey] = useState<AuctionKey | null>(null);
+  const [txs, setTxs] = useState<{ created?: string; settled?: string; expired?: string }>({});
+  const [snapAt, setSnapAt] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const e = await evmAuction(id);
@@ -51,6 +55,9 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
     setNat(await nativeAuction(id));
     setBids(await nativeBids(id).catch(() => []));
     setKey(await auctionKey(id).catch(() => null));
+    const s = await snapshot();
+    setSnapAt(s?.at ?? null);
+    setTxs(s?.txs?.auctions[id] ?? {});
   }, [id]);
 
   useEffect(() => {
@@ -80,7 +87,21 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
   }
 
   const locked = bids.reduce((t, b) => t + (b.status === "locked" ? BigInt(b.locked) : 0n), 0n);
-  const state = bidding ? "Bidding open" : settling ? "Closed · awaiting settlement" : expired ? "Missed deadline" : evm.status === "settled" ? "Settled" : evm.status;
+  const state = bidding
+    ? "Bidding open"
+    : settling
+      ? "Closed · awaiting settlement"
+      : expired
+        ? "Missed deadline · cash can be reclaimed"
+        : evm.status === "settled"
+          ? "Settled"
+          : evm.status === "expired"
+            ? "Not settled in time · everyone refunded"
+            : evm.status;
+  // Both lanes change in the same transaction, so a settled EVM lane means a
+  // settled Native lane; only our copy of the Native lane can lag behind.
+  const nativeBehind = evm.status === "settled" && nat?.status === "open";
+  const nativeStatus = evm.status === "settled" ? "settled" : nat ? nat.status : "awaiting the bridge";
 
   return (
     <div className="page lot">
@@ -91,7 +112,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
         <span className="eyebrow">No. {String(id).padStart(2, "0")}</span>
         <h1>{bond ? bond.name : "Sealbook bond"}</h1>
         <div className="lot-state">
-          <span className={`state ${bidding ? "live" : evm.status}`}>{state}</span>
+          <span className={`state ${bidding ? "live" : evm.status === "expired" || expired ? "quietstate" : evm.status}`}>{state}</span>
           {bidding && <span>closes in {countdown(evm.closeTime - now)}</span>}
           {settling && <span>settle by {countdown(evm.deadline - now)}</span>}
         </div>
@@ -125,9 +146,9 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
             <dt>Bond</dt>
             <dd>{bond ? `${bond.symbol} · face ${fmtQor(bond.faceValue)}` : "—"}</dd>
             <dt>Bidding closes</dt>
-            <dd>{when(evm.closeTime)}</dd>
+            <dd>{utc(evm.closeTime)}</dd>
             <dt>Settle by</dt>
-            <dd>{when(evm.deadline)}</dd>
+            <dd>{utc(evm.deadline)}</dd>
           </dl>
         </div>
         <div className="spine">
@@ -142,7 +163,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
           <p>Holds every bid's cash. Only hybrid ML-DSA-87 transactions move it, to the issuer or back to the bidder.</p>
           <dl>
             <dt>Status</dt>
-            <dd>{nat ? nat.status : "awaiting the bridge"}</dd>
+            <dd>{nativeStatus}</dd>
             <dt>Issuer payout</dt>
             <dd>
               {nat ? (
@@ -157,6 +178,35 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
             <dd>{key ? `${key.releasedCount} of 3 shares out` : "issuer key"}</dd>
           </dl>
         </div>
+      </div>
+
+      <div className="proofline">
+        {txs.settled && (
+          <a className="settle-tx" href={txUrl(txs.settled)} target="_blank" rel="noreferrer">
+            <Seal size={18} />
+            <span>
+              <b>Settled in one transaction across both lanes</b>
+              <small className="mono">{short(txs.settled, 10)} ↗</small>
+            </span>
+          </a>
+        )}
+        {txs.expired && (
+          <a className="settle-tx" href={txUrl(txs.expired)} target="_blank" rel="noreferrer">
+            <span>
+              <b>Bonds returned to the issuer after the deadline</b>
+              <small className="mono">{short(txs.expired, 10)} ↗</small>
+            </span>
+          </a>
+        )}
+        {txs.created && (
+          <a className="quiet small" href={txUrl(txs.created)} target="_blank" rel="noreferrer">
+            Opened on both lanes in one transaction ↗
+          </a>
+        )}
+        <span className="quiet small">
+          EVM lane read live · Native lane {snapAt ? `as of ${ago(snapAt)}` : "snapshot unavailable"} (its REST API blocks browsers, so the keeper
+          copies it every 10 minutes)
+        </span>
       </div>
 
       {bidding && <BidForm auction={evm} wallet={wallet} onDone={load} />}
@@ -201,11 +251,23 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
       )}
 
       <section className="block">
-        <h2>The sealed book</h2>
+        <h2>{evm.status === "settled" && !nativeBehind ? "The book, opened at settlement" : "The sealed book"}</h2>
+        {nativeBehind && (
+          <p className="quiet">
+            Settled. Each bid's price, quantity and result appear here with the next Native-lane copy (within 10 minutes).
+          </p>
+        )}
         {bids.length === 0 ? (
           <p className="quiet">No bids yet. Each one appears here as a commitment and an envelope only its auction key can open.</p>
         ) : (
           <ol className="rows book">
+            <li className="head">
+              <span>Bid</span>
+              <span>Bidder</span>
+              <span>Cash locked</span>
+              <span>{evm.status === "settled" ? "Opened bid (qty @ price)" : "Sealed bid"}</span>
+              <span className="st">Result</span>
+            </li>
             {bids.map((b) => {
               const o = b.opening ?? b.self_opening;
               return (

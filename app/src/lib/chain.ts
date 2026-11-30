@@ -147,19 +147,45 @@ export interface Snapshot {
   config: { controller: string; denom: string } | null;
   issuerKem: { registered: boolean };
   auctions: Record<string, { auction: NativeAuction; bids: NativeBid[] }>;
+  /** The EVM transaction that created, settled or expired each auction. */
+  txs: { scannedTo: number; auctions: Record<string, { created?: string; settled?: string; expired?: string }> } | null;
   sources: Record<string, string>;
 }
 
 let snap: Promise<Snapshot | null> | null = null;
+let snapFetched = 0;
+/**
+ * The keeper republishes the snapshot every 10 minutes on the `state`
+ * branch; the copy built into the site is the fallback. Re-read at most once
+ * a minute, so open pages pick up new snapshots.
+ */
 export function snapshot(): Promise<Snapshot | null> {
-  // The keeper republishes the snapshot every 10 minutes on the `state`
-  // branch; the copy built into the site is the fallback.
+  if (snap && Date.now() - snapFetched < 60_000) return snap;
+  snapFetched = Date.now();
   const get = (u: string) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? (r.json() as Promise<Snapshot>) : null));
-  snap ??= get(`https://raw.githubusercontent.com/Milliebanned/sealbook/state/state.json?t=${Math.floor(Date.now() / 60000)}`)
+  const t = Math.floor(Date.now() / 60000);
+  snap = get(`https://raw.githubusercontent.com/Milliebanned/sealbook/state/state.json?t=${t}`)
     .catch(() => null)
-    .then((s) => s ?? get(`./state.json?t=${Math.floor(Date.now() / 60000)}`))
+    .then((s) => s ?? get(`./state.json?t=${t}`))
     .catch(() => null);
   return snap;
+}
+
+/** "4 min ago", for labelling how old Native-lane data is. */
+export function ago(iso: string | number): string {
+  const ms = typeof iso === "number" ? iso * 1000 : new Date(iso).getTime();
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+
+/** A fixed, unambiguous time: "30 Nov, 18:07 UTC". */
+export function utc(t: number): string {
+  const d = new Date(t * 1000);
+  const mon = d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
+  return `${d.getUTCDate()} ${mon}, ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC`;
 }
 
 export async function nativeAuction(id: number): Promise<NativeAuction | null> {
@@ -204,6 +230,6 @@ export async function bondInfo(bond: `0x${string}`) {
 }
 
 export function statusLabel(s: BidStatus): string {
-  if (typeof s === "string") return s;
-  return `won ${s.won.qty}`;
+  if (typeof s === "string") return { locked: "cash locked", lost: "outbid · refunded", invalid: "invalid · refunded", reclaimed: "reclaimed" }[s] ?? s;
+  return `won ${s.won.qty} for ${Number(BigInt(s.won.paid)) / 1e6} QOR`;
 }

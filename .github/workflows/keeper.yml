@@ -4,7 +4,9 @@ name: keeper
 # almost six hours and works in a loop: every 10 minutes it runs one keeper
 # pass (open a demo auction when none takes bids, release key shares after
 # close, settle both lanes, return unsold bonds) and publishes a fresh Native
-# lane snapshot to the `state` branch, which the web app reads.
+# lane snapshot and the Q-Day drill log to the `state` branch, which the web
+# app reads. Before it ends it starts its successor, so the loop never waits
+# on GitHub's schedule (the cron below is only a fallback).
 # Testnet (qorechain-diana) only; the mnemonics are test-only accounts.
 on:
   schedule:
@@ -13,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: keeper
@@ -50,19 +53,27 @@ jobs:
           git config --global user.email "sealbook-keeper@users.noreply.github.com"
           end=$(( $(date +%s) + 340 * 60 ))
           last_drill=0
+          # The drill log lives on the state branch; start from its latest copy.
+          curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/state/drill.json" -o ../drill/log.json || true
           while [ "$(date +%s)" -lt "$end" ]; do
             npm run keeper || true
             npm run snapshot || true
-            # Publish the snapshot on its own branch, one commit, force-pushed.
+            # The Q-Day drill, every three hours.
+            if [ $(( $(date +%s) - last_drill )) -ge 10800 ]; then
+              npm run drill && last_drill=$(date +%s) || true
+            fi
+            # Publish the snapshot and the drill log on their own branch, one
+            # commit, force-pushed (main is never touched).
             tmp=$(mktemp -d)
             cp ../app/public/state.json "$tmp/state.json"
-            ( cd "$tmp" && git init -q -b state && git add state.json \
+            cp ../drill/log.json "$tmp/drill.json"
+            ( cd "$tmp" && git init -q -b state && git add state.json drill.json \
               && git commit -q -m "state $(date -u +%Y-%m-%dT%H:%MZ)" \
               && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state ) || true
-            # The Q-Day drill, every six hours.
-            if [ $(( $(date +%s) - last_drill )) -ge 21600 ]; then
-              npm run drill && last_drill=$(date +%s) || true
-              ( cd .. && git add drill/log.json && (git diff --cached --quiet || (git commit -q -m "drill: attack log $(date -u +%Y-%m-%dT%H:%MZ)" && git pull -q --rebase && git push -q)) ) || true
-            fi
             sleep 600
           done
+      - name: Start the next loop
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run keeper.yml --repo "${{ github.repository }}" --ref main

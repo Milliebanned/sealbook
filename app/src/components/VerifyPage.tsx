@@ -6,6 +6,82 @@ import { selfCheck } from "../lib/commitment";
 type Check = { label: string; detail: string; ok: boolean | null; link?: string };
 
 /** Everything a juror needs to confirm, read live from the chain. No wallet. */
+/** Evidence grouped by what it proves. Keys are entries of deployments/diana.json. */
+const SCENES: { title: string; proves: string; steps: [string, string][] }[] = [
+  {
+    title: "One transaction moves both lanes",
+    proves: "SealbookHouse calls the escrow through the CrossVM bridge: bonds move on the EVM lane and cash on the Native lane in the same transaction.",
+    steps: [
+      ["create auction 5 (EVM + Native in one tx)", "Auction 5 opens on both lanes"],
+      ["settle auction 5 (both lanes, one tx)", "Auction 5 settles: 20 bonds delivered, cash paid and refunded"],
+      ["settle auction 10 (both lanes, one tx)", "Auction 10 settles"],
+    ],
+  },
+  {
+    title: "A tampered settlement moves nothing",
+    proves: "One bid's price was lowered by 1 uqor. The escrow refused it, and the bonds that had already started moving on the EVM lane rolled back with it.",
+    steps: [["auction 5: tampered settlement refused, both lanes rolled back", "Tampered settlement, reverted"]],
+  },
+  {
+    title: "A stolen classical key cannot swap the sealing key",
+    proves: "Publishing an auction key needs the issuer's ML-DSA-87 signature, checked in SealbookKeys with the pqcVerify precompile.",
+    steps: [
+      ["auction 10: stolen classical key tries to publish its own auction key, refused by pqcVerify", "Issuer's account, wrong ML-DSA-87 key: reverted"],
+      ["publish auction 10 key (2-of-3: issuer, operator, warden; issuer ML-DSA-87 signature checked on chain)", "Correct signature: accepted"],
+    ],
+  },
+  {
+    title: "Bids open only after close",
+    proves: "Each holder releases a share only after the chain's clock passes the close, with an ML-DSA-87 signature; two shares rebuild the key.",
+    steps: [
+      ["operator releases share 1 of auction 10", "Share 1 released after close"],
+      ["warden releases share 2 of auction 10", "Share 2 released after close"],
+    ],
+  },
+  {
+    title: "A bid placed through the website",
+    proves: "A browser sealed the bid and built the transaction; after close the envelope opened and the bid won bonds.",
+    steps: [
+      ["browser e2e: carol bids on auction 11 through the website", "Bid sealed in the browser and locked"],
+      ["settle auction 11 (both lanes, one tx)", "The same bid opens and wins 3 bonds"],
+    ],
+  },
+  {
+    title: "The issuer cannot drop a bid",
+    proves: "A bidder can publish their own opening after close. Settlement must use it, whatever the settler passes in.",
+    steps: [
+      ["auction 3: carol reveals her own bid after close", "Carol reveals her own bid"],
+      ["settle auction 3 (both lanes, one tx; bid 1 used its own self-reveal)", "Settlement uses it"],
+    ],
+  },
+  {
+    title: "Nobody settles in time: everyone is made whole",
+    proves: "After the deadline the issuer takes the bonds back and every bidder reclaims their cash. No one can keep anything.",
+    steps: [
+      ["auction 2 missed its deadline: bonds returned to the issuer", "Bonds back to the issuer"],
+      ["auction 2 missed its deadline: alice reclaims the locked cash", "Alice reclaims"],
+      ["auction 2 missed its deadline: bob reclaims the locked cash", "Bob reclaims"],
+      ["auction 2 missed its deadline: carol reclaims the locked cash", "Carol reclaims"],
+    ],
+  },
+  {
+    title: "Our own Native contract, approved by governance",
+    proves: "Uploading Native code and calling it through the bridge both need on-chain governance. The bridge entry is pinned to our code id.",
+    steps: [
+      ["governance proposal 51: store sealbook-escrow", "Proposal 51: store the escrow code (passed)"],
+      ["instantiate sealbook-escrow (no admin)", "Escrow instantiated with no admin"],
+      ["governance proposal 53: allowlist the escrow on the bridge", "Proposal 53: allowlist on the bridge (passed)"],
+    ],
+  },
+];
+
+/** Context for log entries that would otherwise mislead. */
+const NOTES: Record<string, string> = {
+  "governance proposal 52: allowlist the escrow on the bridge": "rejected for lack of votes; resubmitted as proposal 53, which passed",
+  "deploy SealbookKeys (2-of-3 key release rule)": "v1, replaced by v2 for auctions 10 onward",
+  "deploy QBond": "v1, replaced by the Asset Kit version",
+};
+
 export function VerifyPage() {
   const [checks, setChecks] = useState<Check[]>([]);
 
@@ -84,7 +160,7 @@ export function VerifyPage() {
   return (
     <div>
       <h2>Verify it yourself</h2>
-      <p className="quiet">EVM-lane lines are read live in your browser. QoreChain&rsquo;s Native REST API does not accept browser requests yet, so Native-lane lines come from a snapshot the keeper takes every 15 minutes; each links to the exact URL it was read from. No wallet needed.</p>
+      <p className="quiet">EVM-lane lines are read live in your browser. QoreChain&rsquo;s Native REST API does not accept browser requests yet, so Native-lane lines come from a snapshot the keeper takes every 10 minutes; each links to the exact URL it was read from. No wallet needed.</p>
       <div className="card">
         {checks.map((c) => (
           <div key={c.label} className="check">
@@ -106,17 +182,43 @@ export function VerifyPage() {
           </div>
         ))}
       </div>
-      <div className="card">
-        <h3>Transactions on record</h3>
+      <h3 className="scenes-title">What happened on chain</h3>
+      <div className="scenes">
+        {SCENES.map((sc) => {
+          const rows = sc.steps.filter(([key]) => DEPLOYMENT.evidence[key]);
+          if (!rows.length) return null;
+          return (
+            <div key={sc.title} className="scene">
+              <b>{sc.title}</b>
+              <p className="quiet small">{sc.proves}</p>
+              <ol>
+                {rows.map(([key, label]) => (
+                  <li key={key}>
+                    <span>{label}</span>
+                    <a className="mono" href={txUrl(DEPLOYMENT.evidence[key])} target="_blank" rel="noreferrer">
+                      {DEPLOYMENT.evidence[key].slice(0, 10)}… ↗
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          );
+        })}
+      </div>
+      <details className="card fulllog">
+        <summary>Full deployment log ({Object.keys(DEPLOYMENT.evidence).length} transactions)</summary>
         {Object.entries(DEPLOYMENT.evidence).map(([label, hash]) => (
           <div key={hash} className="row between small">
-            <span>{label}</span>
+            <span>
+              {label}
+              {NOTES[label] ? <em className="quiet"> · {NOTES[label]}</em> : null}
+            </span>
             <a className="mono" href={txUrl(hash)} target="_blank" rel="noreferrer">
               {hash.slice(0, 14)}…
             </a>
           </div>
         ))}
-      </div>
+      </details>
     </div>
   );
 }

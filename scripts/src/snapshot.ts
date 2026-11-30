@@ -11,8 +11,50 @@ import path from "node:path";
 import { NET, REPO } from "./config.js";
 import { getJson, querySmart } from "./native.js";
 import { loadDeployment } from "./state.js";
-import { read } from "./evm.js";
-import type { Hex } from "viem";
+import { publicClient, read } from "./evm.js";
+import { parseAbiItem, type Hex } from "viem";
+
+const PUBLISHED = "https://raw.githubusercontent.com/Milliebanned/sealbook/state/state.json";
+
+interface TxIndex {
+  /** Last EVM block whose SealbookHouse events are in `auctions`. */
+  scannedTo: number;
+  auctions: Record<string, { created?: string; settled?: string; expired?: string }>;
+}
+
+const EVENTS = [
+  parseAbiItem("event AuctionCreated(uint256 indexed id, address indexed issuer, address indexed bond, uint128 supply, uint128 minPrice, uint64 closeTime, uint64 deadline, string issuerPayout)"),
+  parseAbiItem("event AuctionSettled(uint256 indexed id, uint128 clearingPrice, uint128 sold, uint256 winners)"),
+  parseAbiItem("event AuctionExpired(uint256 indexed id)"),
+];
+
+/**
+ * The transaction behind every auction's creation, settlement or expiry,
+ * kept across snapshots: each run scans only the blocks since the last one
+ * (the EVM endpoint allows 10,000 blocks per log query).
+ */
+async function txIndex(house: Hex, previous: TxIndex | undefined, deployTx: string | undefined): Promise<TxIndex> {
+  const index: TxIndex = previous ?? { scannedTo: 0, auctions: {} };
+  if (!index.scannedTo && deployTx) {
+    const r = await publicClient.getTransactionReceipt({ hash: deployTx as Hex });
+    index.scannedTo = Number(r.blockNumber) - 1;
+  }
+  const latest = Number(await publicClient.getBlockNumber());
+  for (let i = 0; i < 80 && index.scannedTo < latest; i++) {
+    const from = index.scannedTo + 1;
+    const to = Math.min(latest, from + 9_999);
+    const logs = await publicClient.getLogs({ address: house, events: EVENTS, fromBlock: BigInt(from), toBlock: BigInt(to) });
+    for (const l of logs) {
+      const id = String((l.args as { id: bigint }).id);
+      const e = (index.auctions[id] ??= {});
+      if (l.eventName === "AuctionCreated") e.created = l.transactionHash;
+      if (l.eventName === "AuctionSettled") e.settled = l.transactionHash;
+      if (l.eventName === "AuctionExpired") e.expired = l.transactionHash;
+    }
+    index.scannedTo = to;
+  }
+  return index;
+}
 
 const OUT = path.join(REPO, "app", "public", "state.json");
 
@@ -34,6 +76,15 @@ async function main() {
   const info = d.escrow ? await getJson<any>(src("contract", `/cosmwasm/wasm/v1/contract/${d.escrow}`)) : null;
   const config = d.escrow ? await querySmart<any>(d.escrow, { config: {} }).catch(() => null) : null;
   const kem = d.issuer ? await getJson<any>(src("issuerKem", `/qorechain/pqc/v1/kem/${d.issuer}`)) : null;
+
+  const previous = await fetch(`${PUBLISHED}?t=${Date.now()}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then((j) => j ?? (fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : null));
+  const txs = d.house ? await txIndex(d.house as Hex, previous?.txs, d.evidence?.["deploy SealbookHouse"]).catch((e) => {
+    console.error(`tx index: ${e instanceof Error ? e.message : e}`);
+    return previous?.txs ?? null;
+  }) : null;
 
   const auctions: Record<string, { auction: unknown; bids: unknown[] }> = {};
   if (d.escrow && d.house) {
@@ -63,6 +114,7 @@ async function main() {
     config,
     issuerKem: kem ? { registered: true } : { registered: false },
     auctions,
+    txs,
     sources,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });

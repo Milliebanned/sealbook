@@ -6,8 +6,8 @@ import { DrillPage } from "./components/DrillPage";
 import { Landing } from "./landing/Landing";
 import { Seal } from "./landing/Seal";
 import "./landing/landing.css";
-import { evmAuctions, snapshot, type EvmAuction } from "./lib/chain";
-import { fmtQor, short } from "./lib/config";
+import { bondInfo, evmAuctions, snapshot, type EvmAuction, type Snapshot } from "./lib/chain";
+import { DEPLOYMENT, fmtQor, short } from "./lib/config";
 import { connect, qorexAvailable, type Connected } from "./lib/wallet";
 
 function useRoute() {
@@ -48,12 +48,31 @@ function useBridgeLive() {
   return live;
 }
 
+type Filter = "all" | "live" | "settled";
+
 function Home() {
   const now = useNow();
   const [auctions, setAuctions] = useState<EvmAuction[] | null>(null);
+  const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [bond, setBond] = useState<{ name: string; symbol: string; faceValue: bigint; maturity: number } | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
   useEffect(() => {
     evmAuctions().then(setAuctions).catch(() => setAuctions([]));
+    snapshot().then(setSnap).catch(() => {});
+    if (DEPLOYMENT.bond) bondInfo(DEPLOYMENT.bond).then(setBond).catch(() => {});
   }, []);
+
+  const phase = (a: EvmAuction) =>
+    a.status === "open" && now < a.closeTime
+      ? "bidding"
+      : a.status === "open" && now < a.deadline
+        ? "settling"
+        : a.status === "settled"
+          ? "settled"
+          : "refunded";
+  const shown = (auctions ?? []).filter((a) => filter === "all" || (filter === "live" ? ["bidding", "settling"].includes(phase(a)) : phase(a) === "settled"));
+  const settled = (auctions ?? []).filter((a) => a.status === "settled");
+  const delivered = settled.reduce((n, a) => n + a.sold, 0n);
 
   return (
     <div className="page">
@@ -64,6 +83,19 @@ function Home() {
           <br />
           <span className="accent">Settled in one transaction.</span>
         </h1>
+        <p className="quiet lede">
+          Every auction sells the same test bond, {bond ? <b>{bond.name}</b> : "the Sealbook demo bond"}
+          {bond ? ` (${bond.symbol}, face ${fmtQor(bond.faceValue)}, matures ${new Date(bond.maturity * 1000).toISOString().slice(0, 10)})` : ""}. Prices
+          are per bond, in test QOR. {settled.length} auctions settled so far, {delivered.toString()} bonds delivered.
+        </p>
+      </div>
+
+      <div className="viewer">
+        {(["all", "live", "settled"] as Filter[]).map((f) => (
+          <button key={f} className={`chip ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>
+            {f === "all" ? "All" : f === "live" ? "Live now" : "Settled"}
+          </button>
+        ))}
       </div>
 
       {auctions === null && <p className="quiet">Reading the EVM lane…</p>}
@@ -72,40 +104,54 @@ function Home() {
         <div className="empty">
           <Seal size={64} spin />
           <h2>The first auction opens soon.</h2>
-          <p>
-            Once governance lists the escrow on the CrossVM bridge, a keeper opens a demo bond auction every few hours. Every one of them is
-            settled on chain, in one transaction across both lanes.
-          </p>
+          <p>A keeper opens a demo bond auction every few hours, and settles each one on chain, in one transaction across both lanes.</p>
         </div>
       )}
 
-      {!!auctions?.length && (
+      {!!shown.length && (
         <ol className="ledger">
-          {auctions.map((a) => {
-            const bidding = a.status === "open" && now < a.closeTime;
-            const settling = a.status === "open" && now >= a.closeTime && now < a.deadline;
+          {shown.map((a) => {
+            const p = phase(a);
+            const nat = snap?.auctions[a.id]?.auction;
+            const tx = snap?.txs?.auctions[a.id];
             return (
               <li key={a.id}>
                 <a href={`#/a/${a.id}`}>
                   <span className="no">No. {String(a.id).padStart(2, "0")}</span>
                   <span className="what">
-                    <b>Sealbook Demo Bond 2027</b>
+                    <b>Series {a.id}</b>
                     <span>
-                      {a.supply.toString()} bonds · from {fmtQor(a.minPrice)}
+                      {a.supply.toString()} bonds · min {fmtQor(a.minPrice)} · {nat ? `${nat.bid_count} sealed bid${nat.bid_count === 1 ? "" : "s"}` : "bids on the Native lane"}
                     </span>
                   </span>
-                  <span className={`state ${bidding ? "live" : a.status}`}>
-                    {bidding ? "Bidding open" : settling ? "Settling" : a.status === "settled" ? "Settled" : a.status === "expired" ? "Expired" : "Closed"}
+                  <span className={`state ${p === "bidding" ? "live" : p === "refunded" ? "quietstate" : p}`}>
+                    {p === "bidding" ? "Bidding open" : p === "settling" ? "Closed · settling" : p === "settled" ? "Settled" : "Not settled in time · all refunded"}
                   </span>
                   <span className="figure">
-                    {bidding ? countdown(a.closeTime - now) : a.status === "settled" ? fmtQor(a.clearingPrice) : "—"}
-                    <small>{bidding ? "to close" : a.status === "settled" ? `${a.sold} sold` : ""}</small>
+                    {p === "bidding" ? countdown(a.closeTime - now) : p === "settled" ? fmtQor(a.clearingPrice) : "—"}
+                    <small>
+                      {p === "bidding"
+                        ? "to close"
+                        : p === "settled"
+                          ? `per bond · ${a.sold} of ${a.supply} sold${tx?.settled ? " · 1 tx" : ""}`
+                          : p === "settling"
+                            ? "opening the bids"
+                            : "bonds and cash returned"}
+                    </small>
                   </span>
                 </a>
               </li>
             );
           })}
         </ol>
+      )}
+      {auctions && !!auctions.length && !shown.length && <p className="quiet">Nothing here right now. The keeper opens a new auction when none is taking bids.</p>}
+      {(auctions ?? []).some((a) => phase(a) === "refunded") && (
+        <p className="quiet small note">
+          "Not settled in time" auctions are part of the design, not failures of it: when nobody settles before the deadline, the issuer takes the
+          bonds back and every bidder reclaims their cash. Auctions 1 and 2 went that way while we were setting up the keeper; auction 4 was
+          left to expire on purpose, to prove the refund path.
+        </p>
       )}
 
       <section className="howto">
