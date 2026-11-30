@@ -19,6 +19,8 @@ export interface Deployment {
   keys?: string;
   /** The first SealbookKeys (no ML-DSA-87 checks), still holding the keys of older auctions. */
   keysLegacy?: string;
+  /** The no-wallet demo relay and its two test-only accounts (public addresses only). */
+  relay?: { url: string; desk: string; deskEvm: string; guest: string };
   /** Key holders' published recipient cards, by account name. */
   holders?: Record<string, { address: string; evm: string; card: RecipientCard }>;
   /** Transactions worth showing a juror, by label. */

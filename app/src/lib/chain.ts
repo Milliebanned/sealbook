@@ -135,8 +135,7 @@ export async function evmAuction(id: number): Promise<EvmAuction> {
 
 /**
  * QoreChain's REST API sends no CORS headers, so a page cannot read the Native
- * lane directly. The keeper publishes state.json with the site every 15
- * minutes; each value names the REST URL it came from.
+ * lane directly. The keeper publishes state.json every 3 minutes; each value names the REST URL it came from.
  */
 export interface Snapshot {
   at: string;
@@ -155,7 +154,7 @@ export interface Snapshot {
 let snap: Promise<Snapshot | null> | null = null;
 let snapFetched = 0;
 /**
- * The keeper republishes the snapshot every 10 minutes on the `state`
+ * The keeper republishes the snapshot every 3 minutes on the `state`
  * branch; the copy built into the site is the fallback. Re-read at most once
  * a minute, so open pages pick up new snapshots.
  */

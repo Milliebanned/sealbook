@@ -168,7 +168,7 @@ export function VerifyPage() {
   return (
     <div>
       <h2>Verify it yourself</h2>
-      <p className="quiet">EVM-lane lines are read live in your browser. QoreChain&rsquo;s Native REST API does not accept browser requests yet, so Native-lane lines come from a snapshot the keeper takes every 10 minutes; each links to the exact URL it was read from. No wallet needed.</p>
+      <p className="quiet">EVM-lane lines are read live in your browser. QoreChain&rsquo;s Native REST API does not accept browser requests yet, so Native-lane lines come from a snapshot the keeper takes every 3 minutes; each links to the exact URL it was read from. No wallet needed.</p>
       <div className="card">
         {checks.map((c) => (
           <div key={c.label} className="check">

@@ -83,11 +83,12 @@ The [Q-Day drill](drill/VICTIM.md) proves the first four on chain, every six hou
 |---|---|
 | `native/` | `sealbook-escrow`, CosmWasm (Rust). Locks bid cash, checks commitments, allocates at a uniform price, pays and refunds. No admin. |
 | `evm/src/SealbookHouse.sol` | Opens and settles auctions through the bridge; delivers bonds. |
-| `evm/src/SealbookKeys.sol` | Per-auction sealing key, share commitments, release only after close. |
+| `evm/src/SealbookKeys.sol` | Per-auction sealing key, share commitments, release only after close; publishing and releasing need an ML-DSA-87 signature (pqcVerify). |
 | `evm/src/QBond.sol` | Bond token; only accounts with an ML-DSA-87 key can hold it. |
-| `app/` | The web app (React). Bids sealed in the browser and signed by QoreX; both lanes side by side; verify and drill pages. |
+| `app/` | The web app (React). Bids sealed and time-locked in the browser and signed by QoreX; both lanes side by side; verify and drill pages. |
+| `relay/` | The no-wallet demo relay (one Vercel function): opens demo auctions and broadcasts bids that visitors sealed in their own browser, from two test-only accounts. |
 | `scripts/` | Testnet tooling: accounts, deployment, governance proposals, the keeper and the Q-Day drill. |
-| `.github/workflows/keeper.yml` | Every 15 minutes: opens a demo auction when none is taking bids, releases shares after close, settles. |
+| `.github/workflows/keeper.yml` | A loop that restarts itself: every 3 minutes it opens a demo auction when none is taking bids, releases shares after close, settles, tops up the relay accounts and copies the Native lane for the site; every 3 hours it runs the Q-Day drill. |
 
 ## On chain (qorechain-diana)
 
@@ -182,7 +183,7 @@ cd app && npm install && npm run dev    # the web app
 - **Testnet only.** Cross-VM calls are paused on mainnet, and the PQC precompiles are not active there yet.
 - **The 2-of-3 key holders are separate accounts run by the Sealbook team in this demo,** and the issuer deals the key. That no longer lets us read bids early, because of the drand time-lock; it does mean we could refuse to release shares after close. Bidders are covered: they can reveal their own bids, and if nobody settles, everyone reclaims their cash. In production the holders would be independent parties.
 - **The time-lock trusts drand** (a threshold network: a majority of its members would have to collude) and its pairing-based cryptography, which is not post-quantum. A quantum attacker during bidding would still face the ML-KEM layer.
-- **QoreX cannot sign EVM transactions from a page yet,** so auctions are opened and settled by the keeper or the CLI. Bidding, self-reveal and reclaim are done in the browser with QoreX.
+- **QoreX cannot sign EVM transactions from a page yet** (it answers `eth_sendTransaction` with "not yet supported"), so a browser cannot open an auction from its own account. The site offers two paths instead: bid, self-reveal and reclaim from your own account with QoreX, or try the whole flow without a wallet through the demo relay, which issues and bids from two test-only accounts. The relay never sees a bid: the browser seals, time-locks and commits to it, and the relay only broadcasts. Its limits (bonds per auction, cash per bid, open auctions at a time) keep abuse to burning test tokens.
 - **Demo auctions are seeded with two demo bidders (alice and bob)** so every visitor sees a real settlement. They are listed as such in `deployments/diana.json`.
 - At most 40 bids per auction, to bound settlement gas.
 

@@ -8,3 +8,4 @@ node_modules/
 *.secret.json
 .DS_Store
 app/dist/
+relay/.vercel/

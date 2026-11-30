@@ -201,3 +201,16 @@ th { color: var(--grey); font-weight: 500; }
 .check > div { display: flex; flex-direction: column; gap: 4px; }
 .check > div > .small { line-height: 1.5; }
 @media (max-width: 860px) { .rows li.head { display: none; } }
+
+.guest-note { background: rgba(70, 163, 154, 0.1); border: 1px solid rgba(70, 163, 154, 0.25); border-radius: 14px; padding: 12px 16px; font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+
+/* issue a demo series */
+.issue { background: rgba(255, 255, 255, 0.75); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; margin: -16px 0 30px; display: grid; gap: 14px; }
+.issue b { font-size: 17px; letter-spacing: -0.02em; }
+.issue p { margin: 6px 0 0; max-width: 760px; }
+.issue-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 160px)) auto; gap: 12px; align-items: end; }
+.issue-fields label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.issue-fields input { height: 40px; border-radius: 12px; border: 1px solid var(--line); padding: 0 12px; font: inherit; background: #fff; }
+.issue-fields button { height: 40px; }
+@media (max-width: 760px) { .issue-fields { grid-template-columns: 1fr 1fr; } .issue-fields button { grid-column: 1 / -1; } }
+.issue-fields button.primary { margin-top: 0; }

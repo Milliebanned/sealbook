@@ -26,7 +26,8 @@ export const SEAL_PURPOSE = "sealbook-bid-v1";
 export const KEY_DIR = process.env.SEALBOOK_KEYS?.trim() || path.join(os.homedir(), ".config", "sealbook");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const REPO = path.resolve(here, "..", "..");
+/** The repository root; the relay, bundled into one file, points it at its copied data. */
+export const REPO = process.env.SEALBOOK_REPO?.trim() || path.resolve(here, "..", "..");
 /** Public addresses of the deployment (no secrets), committed with the repo. */
 export const DEPLOYMENT_FILE = path.join(REPO, "deployments", "diana.json");
 export const EVM_OUT = path.join(REPO, "evm", "out");

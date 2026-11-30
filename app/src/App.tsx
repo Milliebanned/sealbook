@@ -3,6 +3,7 @@ import { AuctionPage } from "./components/AuctionPage";
 import { VerifyPage } from "./components/VerifyPage";
 import { MyPage } from "./components/MyPage";
 import { DrillPage } from "./components/DrillPage";
+import { IssueForm } from "./components/IssueForm";
 import { Landing } from "./landing/Landing";
 import { Seal } from "./landing/Seal";
 import "./landing/landing.css";
@@ -89,6 +90,8 @@ function Home() {
           are per bond, in test QOR. {settled.length} auctions settled so far, {delivered.toString()} bonds delivered.
         </p>
       </div>
+
+      <IssueForm />
 
       <div className="viewer">
         {(["all", "live", "settled"] as Filter[]).map((f) => (

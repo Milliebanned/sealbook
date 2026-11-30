@@ -18,6 +18,7 @@ import { DEPLOYMENT, addrUrl, fmtQor, short, txUrl } from "../lib/config";
 import { myBids } from "../lib/mybids";
 import { executeEscrow, type Connected } from "../lib/wallet";
 import { BidForm } from "./BidForm";
+import { relayInfo } from "../lib/relay";
 import { Seal } from "../landing/Seal";
 
 
@@ -47,6 +48,10 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
   const [key, setKey] = useState<AuctionKey | null>(null);
   const [txs, setTxs] = useState<{ created?: string; settled?: string; expired?: string }>({});
   const [snapAt, setSnapAt] = useState<string | null>(null);
+  const [guestAddr, setGuestAddr] = useState<string | null>(null);
+  useEffect(() => {
+    relayInfo().then((r) => setGuestAddr(r?.guest.address ?? null));
+  }, []);
 
   const load = useCallback(async () => {
     const e = await evmAuction(id);
@@ -73,7 +78,8 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
   const bidding = open && now < evm.closeTime;
   const settling = open && now >= evm.closeTime && now < evm.deadline;
   const expired = open && now >= evm.deadline;
-  const mine = wallet ? myBids(wallet.address, String(id)) : [];
+  // Bids from this browser: the connected wallet's, or the ones placed through the demo account.
+  const mine = wallet ? myBids(wallet.address, String(id)) : guestAddr ? myBids(guestAddr, String(id)) : [];
 
   async function act(label: string, msg: unknown) {
     setMsg("");
@@ -101,7 +107,10 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
   // Both lanes change in the same transaction, so a settled EVM lane means a
   // settled Native lane; only our copy of the Native lane can lag behind.
   const nativeBehind = evm.status === "settled" && nat?.status === "open";
-  const nativeStatus = evm.status === "settled" ? "settled" : nat ? nat.status : "awaiting the bridge";
+  // The EVM lane opened the escrow's auction in the same transaction, so a
+  // missing Native copy only means the keeper has not copied it yet.
+  const nativeStatus = evm.status === "settled" ? "settled" : nat ? nat.status : "open (same transaction; copy arriving)";
+  const nativeMissing = !nat && evm.status !== "none";
 
   return (
     <div className="page lot">
@@ -128,7 +137,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
           <span>minimum per bond</span>
         </div>
         <div>
-          <b>{nat ? nat.bid_count : "—"}</b>
+          <b>{nat ? nat.bid_count : "…"}</b>
           <span>sealed bids</span>
         </div>
         <div>
@@ -205,7 +214,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
         )}
         <span className="quiet small">
           EVM lane read live · Native lane {snapAt ? `as of ${ago(snapAt)}` : "snapshot unavailable"} (its REST API blocks browsers, so the keeper
-          copies it every 10 minutes)
+          copies it every 3 minutes)
         </span>
       </div>
 
@@ -214,7 +223,11 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
       {mine.length > 0 && (
         <section className="block">
           <h2>Your bids</h2>
-          <p className="quiet">Kept in this browser, and as the file you downloaded. They stay secret until close.</p>
+          <p className="quiet">
+            {wallet
+              ? "Kept in this browser, and as the file you downloaded. They stay secret until close."
+              : "Placed from this browser through the demo account. Only this browser knows which ones are yours."}
+          </p>
           <ol className="rows">
             {mine.map((b) => {
               const onChain = bids.find((x) => x.commitment === b.commitment || x.id === b.bidId);
@@ -226,7 +239,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
                   <span className="quiet">locked {fmtQor(b.lockedUqor)}</span>
                   <span>{onChain ? statusLabel(onChain.status) : "locked · on the book within 15 min"}</span>
                   <span>
-                    {settling && onChain && !onChain.self_opening && (
+                    {wallet && settling && onChain && !onChain.self_opening && (
                       <button
                         className="pill-btn ghost sm"
                         onClick={() =>
@@ -236,7 +249,7 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
                         Reveal my bid
                       </button>
                     )}
-                    {expired && onChain?.status === "locked" && (
+                    {wallet && expired && onChain?.status === "locked" && (
                       <button className="pill-btn ghost sm" onClick={() => act("Reclaimed", { reclaim: { auction_id: id, bid_id: onChain.id } })}>
                         Reclaim my cash
                       </button>
@@ -254,11 +267,15 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
         <h2>{evm.status === "settled" && !nativeBehind ? "The book, opened at settlement" : "The sealed book"}</h2>
         {nativeBehind && (
           <p className="quiet">
-            Settled. Each bid's price, quantity and result appear here with the next Native-lane copy (within 10 minutes).
+            Settled. Each bid's price, quantity and result appear here with the next Native-lane copy (within 3 minutes).
           </p>
         )}
         {bids.length === 0 ? (
-          <p className="quiet">No bids yet. Each one appears here as a commitment and an envelope only its auction key can open.</p>
+          <p className="quiet">
+            {nativeMissing
+              ? "Bids appear here with the first Native-lane copy of this auction, within 3 minutes of opening."
+              : "No bids yet. Each one appears here as a commitment and an envelope that opens only after close."}
+          </p>
         ) : (
           <ol className="rows book">
             <li className="head">

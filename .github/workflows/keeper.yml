@@ -1,7 +1,7 @@
 name: keeper
 
 # GitHub starts scheduled jobs late and irregularly, so each run stays up for
-# almost six hours and works in a loop: every 10 minutes it runs one keeper
+# almost six hours and works in a loop: every 3 minutes it runs one keeper
 # pass (open a demo auction when none takes bids, release key shares after
 # close, settle both lanes, return unsold bonds) and publishes a fresh Native
 # lane snapshot and the Q-Day drill log to the `state` branch, which the web
@@ -70,7 +70,7 @@ jobs:
             ( cd "$tmp" && git init -q -b state && git add state.json drill.json \
               && git commit -q -m "state $(date -u +%Y-%m-%dT%H:%MZ)" \
               && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state ) || true
-            sleep 600
+            sleep 180
           done
       - name: Start the next loop
         if: ${{ !cancelled() }}

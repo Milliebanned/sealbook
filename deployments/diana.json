@@ -158,5 +158,11 @@
     }
   },
   "guard": "0xf40eb9552c5a20b0a01a3a3af276b5b3dbf09b3f",
-  "keysLegacy": "0xa33735e826b56057c9385d898dc0e89ada48eea0"
+  "keysLegacy": "0xa33735e826b56057c9385d898dc0e89ada48eea0",
+  "relay": {
+    "url": "https://sealbook-relay.vercel.app",
+    "desk": "qor1vm5f2aa59kqnp96es89k9l3kz7w5rmw2h8zvmd",
+    "deskEvm": "0x66e89577B42d8130975981Cb62Fe36179D41edCA",
+    "guest": "qor108c395sw8m292r92nlq3wkhtpn6ktxsnag2yzk"
+  }
 }

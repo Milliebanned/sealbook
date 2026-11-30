@@ -5,7 +5,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { buildRegisterPqcKeyMsg, fetchPqcStatus, openEvmWindowMsg, signProofOfPossession } from "@qorechain/sdk";
 import { evmWindowCost, evmWindowStatus } from "@qorechain/evm";
 import type { Account } from "./accounts.js";
-import { EVM_OUT, NET } from "./config.js";
+import { EVM_OUT, NET, REPO } from "./config.js";
 import { sendNative, type TxResult } from "./native.js";
 
 export const diana = defineChain({
@@ -24,7 +24,12 @@ export function walletFor(acc: Account) {
 /** ABI and bytecode from `forge build` (evm/out). */
 export function artifact(contract: string): { abi: Abi; bytecode: Hex } {
   const f = path.join(EVM_OUT, `${contract}.sol`, `${contract}.json`);
-  if (!fs.existsSync(f)) throw new Error(`${f} is missing: run  forge build  in evm/ first`);
+  if (!fs.existsSync(f)) {
+    // Without a Foundry build (the relay), the committed ABIs are enough to call the contracts.
+    const abiOnly = path.join(REPO, "scripts", "abi", `${contract}.json`);
+    if (fs.existsSync(abiOnly)) return { abi: JSON.parse(fs.readFileSync(abiOnly, "utf8")).abi as Abi, bytecode: "0x" };
+    throw new Error(`${f} is missing: run  forge build  in evm/ first`);
+  }
   const j = JSON.parse(fs.readFileSync(f, "utf8"));
   return { abi: j.abi as Abi, bytecode: j.bytecode.object as Hex };
 }

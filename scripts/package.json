@@ -12,7 +12,8 @@
     "keeper": "tsx src/keeper.ts",
     "drill": "tsx src/drill.ts",
     "snapshot": "tsx src/snapshot.ts",
-    "e2e": "tsx e2e/bid.e2e.ts"
+    "e2e": "tsx e2e/bid.e2e.ts",
+    "e2e:guest": "tsx e2e/guest.e2e.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.39.0",

@@ -85,6 +85,23 @@ async function main() {
     await step(`auction ${id}: settling ${bids} bid(s) across both lanes`, () => commands.settle([String(id)]));
   }
 
+  // Keep the no-wallet relay's two accounts able to issue and bid.
+  if (d.relay && hasAccount("operator")) {
+    const { balance } = await import("./native.js");
+    for (const [name, addr] of [["desk", d.relay.desk], ["guest", d.relay.guest]] as const) {
+      const qor = await balance(addr).catch(() => -1n);
+      if (qor >= 0n && qor < 100_000_000n) await step(`top up the relay's ${name} account`, () => commands.fund(["operator", addr, "150"]));
+    }
+    const bonds = await read<bigint>("QBond", d.bond as Hex, "balanceOf", [d.relay.deskEvm]).catch(() => -1n);
+    if (bonds >= 0n && bonds < 60n) {
+      await step("top up the relay desk's demo bonds", async () => {
+        const issuer = await loadAccount("issuer");
+        await openWindow(issuer, { txs: 1, gas: 300_000n, blocks: 200, targets: [d.bond as Hex] });
+        await write(issuer, "QBond", d.bond as Hex, "transfer", [d.relay!.deskEvm, 200n], 300_000n);
+      });
+    }
+  }
+
   if (!biddingOpen) {
     await step(`no auction is open for bids: opening a new demo auction`, async () => {
       await commands.auction(["create", "--supply", DEMO_SUPPLY, "--min", DEMO_MIN_PRICE, "--close-in", String(BIDDING_MINUTES), "--settle-window", String(SETTLE_MINUTES)]);
