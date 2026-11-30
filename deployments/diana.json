@@ -46,7 +46,9 @@
     "warden releases share 2 of auction 11": "0xb42b54b0c967979d77ea8eb6ba18e0d0deeb8bc1c37d16287766b473e58a406a",
     "settle auction 11 (both lanes, one tx)": "0xd2273de44756ff5a04d0e3ab225041291e3f8830ba06a7ebac54df529d427635",
     "auction 3: carol reveals her own bid after close": "DCB6DE664D9429C14C2703D7D40971497CFE51D4B323892BD22128F3F6474152",
-    "auction 4 missed its deadline: alice reclaims the locked cash": "F758852B1981A822D648591B518B4C0EDDBF208D082039839022FC126797AB1E"
+    "auction 4 missed its deadline: alice reclaims the locked cash": "F758852B1981A822D648591B518B4C0EDDBF208D082039839022FC126797AB1E",
+    "create auction 12 (EVM + Native in one tx)": "0xd654fb576215562bcedb6d3aeb565ac02d61b4741104c00cb70a01bdae7ad9dc",
+    "publish auction 12 key (2-of-3: issuer, operator, warden; issuer ML-DSA-87 signature checked on chain)": "0xb79cc5f58c56417655f97df5ac15b0d3134dceb9b23b2cebfc1c55bf9adf6ebc"
   },
   "escrowCodeHash": "b313cac74cb087e392bd3ecd66dbe57d9bd7301284226a415eaa83bf7af48661",
   "issuer": "qor1pnsv95m0ed3r3frl66zs6kncc0pq2nkewwl5wn",

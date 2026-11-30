@@ -23,6 +23,7 @@ import { publishedKey, keysFor } from "../src/keys.js";
 import { querySmart, sendNative } from "../src/native.js";
 import { loadDeployment } from "../src/state.js";
 import { NET } from "../src/config.js";
+import { isTimelocked, timelockOpen, timelockRound } from "../src/timelock.js";
 import type { Hex } from "viem";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -149,6 +150,10 @@ async function main() {
     const after = await querySmart<{ bids: Array<{ id: number; bidder: string; commitment: string; envelope: string }> }>(d.escrow!, { bids: { auction_id: auctionId, limit: 40 } });
     const onChain = after.bids.find((b) => b.commitment === mine.commitment);
     check(after.bids.length === before.bids.length + 1 && onChain && onChain.bidder === bidder.unified.cosmos, "the escrow now holds the bid, under the bidder's address");
+    const env = Buffer.from(onChain!.envelope, "base64");
+    check(isTimelocked(env), `the envelope is time-locked to drand round ${timelockRound(env)}, after close`);
+    const early = await timelockOpen(env).then(() => "opened", (e) => String(e));
+    check(early.includes("too early"), "nobody, us included, can open it before that round");
     console.log(`\nPASS: browser bid ${onChain!.id} on auction ${auctionId}, tx ${mine.txHash}`);
     console.log("After close, settle the auction: the envelope opens only with the released key shares.");
   } finally {

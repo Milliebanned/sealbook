@@ -17,6 +17,7 @@ import { balance, querySmart, sendNative, wasmExecute, wasmInstantiate, eventAtt
 import { checkCard, isMyKemKey, kemStatus, makeCard, openBid, registerKemMessage, sealBid, toOpening, type SealedBid } from "./seal.js";
 import { loadDeployment, need, record, saveDeployment } from "./state.js";
 import { findCodeId, proposalStatus, proposeAllowlist, proposeStore, wasmInfo } from "./gov.js";
+import { isTimelocked, timelockOpen, timelockRound, timelockSeal } from "./timelock.js";
 import { keysFor, LEGACY_KEYS_ABI, myShare, openWithAuctionKey, pqSignHex, prepareAuctionKey, publishedKey, recoverAuctionKey, sealToAuctionKey, type KeyHolder } from "./keys.js";
 
 const QOR = 1_000_000n;
@@ -76,6 +77,7 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
   reveal <name> <auction> <bid>      publish your own opening after close
   settle <auction> [--issuer <n>] [--as <n>]
                                      open every envelope and settle both lanes in one EVM tx
+  peek <auction>                     try to read every bid now (fails before close, even for us)
   reclaim <name> <auction> <bid>     get your cash back after a missed deadline
   status <auction>                   the auction on both lanes
 
@@ -253,8 +255,12 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     const sealed: SealedBid = { v: 1, auctionId, bidder: acc.unified.cosmos, price: price.toString(), qty: qty.toString(), salt: newSalt() };
     const kcb = await keysFor(d, auctionId);
     const auctionKey = kcb ? await publishedKey(kcb.address, BigInt(auctionId)) : undefined;
-    const envelope = auctionKey ? sealToAuctionKey(auctionKey, escrow, sealed) : await sealBid(issuer, card, sealed);
-    if (auctionKey) console.log("sealed to the auction key (2-of-3 holders, opens only after close)");
+    const inner = auctionKey ? sealToAuctionKey(auctionKey, escrow, sealed) : await sealBid(issuer, card, sealed);
+    // Outer layer: a drand time-lock to the round after close, so nobody
+    // (key holders included) can open the envelope while bidding is open.
+    const house = await read<any>("SealbookHouse", need(d, "house", "") as Hex, "auctions", [BigInt(auctionId)]);
+    const envelope = await timelockSeal(Number(house.closeTime), inner);
+    if (auctionKey) console.log("sealed to the auction key (2-of-3 holders) and time-locked to the drand round after close");
     const c = commitment(escrow, BigInt(auctionId), acc.unified.cosmos, toOpening(sealed));
     // Lock more than price * qty to hide the size of the bid.
     const lock = BigInt(opt.lock ?? (price * qty).toString());
@@ -266,7 +272,7 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     );
     const bidId = eventAttr(tx, "wasm", "bid_id") ?? "?";
     saveOwnBid(acc.name, sealed, bidId);
-    console.log(`bid ${bidId} on auction ${auctionId}: ${envelope.length}-byte ML-KEM-1024 envelope, ${fmtQor(lock)} locked on the Native lane`);
+    console.log(`bid ${bidId} on auction ${auctionId}: ${envelope.length}-byte envelope (ML-KEM-1024 inside a drand time-lock), ${fmtQor(lock)} locked on the Native lane`);
     console.log(`hybrid-signed (secp256k1 + ML-DSA-87): ${txLink(tx.hash)}`);
   },
 
@@ -301,9 +307,16 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     const auctionKey = kcs ? await publishedKey(kcs.address, BigInt(auctionId)) : undefined;
     const rebuilt = auctionKey ? await recoverAuctionKey(auctionKey) : undefined;
     if (rebuilt) console.log(`rebuilt the auction key from ${auctionKey!.releasedCount} released shares; anyone can do this now`);
-    const openings = bids.map((b) => {
-      const env = Buffer.from(b.envelope, "base64");
-      const sealed = rebuilt ? openWithAuctionKey(rebuilt, escrow, auctionId, env) : openBid(issuer, env);
+    let peeled = 0;
+    const openings = [];
+    for (const b of bids) {
+      let env: Uint8Array = Buffer.from(b.envelope, "base64");
+      if (isTimelocked(env)) {
+        // The drand round after close is public now: anyone can peel this layer.
+        env = await timelockOpen(env).catch(() => new Uint8Array());
+        peeled++;
+      }
+      const sealed = env.length === 0 ? undefined : rebuilt ? openWithAuctionKey(rebuilt, escrow, auctionId, env) : openBid(issuer, env);
       const fine = sealed && sealed.auctionId === auctionId && sealed.bidder === b.bidder;
       let o: Opening | undefined = fine ? toOpening(sealed) : undefined;
       // Never submit an opening that does not match: it would fail the whole settlement.
@@ -311,8 +324,9 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
         if (commitment(escrow, BigInt(auctionId), b.bidder, o) !== b.commitment) o = undefined;
       }
       console.log(`  bid ${b.id} from ${b.bidder}: ${o ? `${o.qty} @ ${fmtQor(o.price)}` : "could not be opened (refunded unless self-revealed)"}`);
-      return { bidId: BigInt(b.id), opened: !!o, price: o?.price ?? 0n, qty: o?.qty ?? 0n, salt: (`0x${o?.salt ?? "0".repeat(64)}`) as Hex };
-    });
+      openings.push({ bidId: BigInt(b.id), opened: !!o, price: o?.price ?? 0n, qty: o?.qty ?? 0n, salt: (`0x${o?.salt ?? "0".repeat(64)}`) as Hex });
+    }
+    if (peeled) console.log(`peeled the drand time-lock of ${peeled} bid(s) with the public round after close`);
 
     if ("tamper" in opt) {
       // Demonstration only: lower the price of a bid its bidder has not revealed.
@@ -338,6 +352,31 @@ export const commands: Record<string, (args: string[]) => Promise<void>> = {
     record(d, `settle auction ${auctionId} (both lanes, one tx)`, hash);
     const a = await read<any>("SealbookHouse", house, "auctions", [BigInt(auctionId)]);
     console.log(`settled: ${a.sold} bonds at ${fmtQor(a.clearingPrice)} each, in one transaction across both lanes: ${txLink(hash)}`);
+  },
+
+  /**
+   * Try to read every bid of an auction right now, as a dishonest operator
+   * would. Before close the drand round does not exist, so this fails at the
+   * time-lock even for us; after close it succeeds for anyone.
+   */
+  async peek(args) {
+    const { pos } = flags(args);
+    const auctionId = arg(pos, 0, "peek <auction>");
+    const escrow = need(loadDeployment(), "escrow", "");
+    const { bids } = await querySmart<{ bids: Array<{ id: number; envelope: string }> }>(escrow, { bids: { auction_id: Number(auctionId), limit: 40 } });
+    for (const b of bids) {
+      const env = Buffer.from(b.envelope, "base64");
+      if (!isTimelocked(env)) {
+        console.log(`  bid ${b.id}: not time-locked (placed before the time-lock layer)`);
+        continue;
+      }
+      const round = timelockRound(env);
+      const r = await timelockOpen(env).then(
+        (inner) => `outer layer open (${inner.length}-byte ML-KEM envelope inside; the key shares open that)`,
+        (e) => `refused: ${e instanceof Error ? e.message : e}`,
+      );
+      console.log(`  bid ${b.id}: time-locked to drand round ${round}: ${r}`);
+    }
   },
 
   async reclaim(args) {

@@ -1,3 +1,4 @@
+import { timelockSeal } from "../lib/timelock";
 import { useState } from "react";
 import { commitment, newSalt, selfCheck } from "../lib/commitment";
 import { DEPLOYMENT, NET, fmtQor, txUrl } from "../lib/config";
@@ -37,7 +38,7 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
 
     setSteps([
       { label: "Read this auction's sealing key from SealbookKeys", state: "todo" },
-      { label: "Seal your bid with ML-KEM-1024 in this browser", state: "todo" },
+      { label: "Seal your bid with ML-KEM-1024, then time-lock it to the drand round after close", state: "todo" },
       { label: "Save your opening here (and as a file) for self-reveal", state: "todo" },
       { label: "Lock cash on the Native lane, signed by QoreX with ML-DSA-87", state: "todo" },
     ]);
@@ -49,7 +50,7 @@ export function BidForm({ auction, wallet, onDone }: { auction: EvmAuction; wall
 
       set(1, "doing");
       const sealed: SealedBid = { v: 1, auctionId: String(auction.id), bidder: wallet.address, price: priceU.toString(), qty: qtyN.toString(), salt: newSalt() };
-      const envelope = sealToAuctionKey(key, DEPLOYMENT.escrow, sealed);
+      const envelope = await timelockSeal(auction.closeTime, sealToAuctionKey(key, DEPLOYMENT.escrow, sealed));
       const c = commitment(DEPLOYMENT.escrow, BigInt(auction.id), wallet.address, { price: priceU, qty: qtyN, salt: sealed.salt });
       set(1, "done");
 
