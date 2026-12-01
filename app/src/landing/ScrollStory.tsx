@@ -552,6 +552,9 @@ export function ScrollStory() {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (!on) return;
+      // Recordings can drive the timeline frame by frame (window.__storyP), with no easing.
+      const forced = (window as unknown as { __storyP?: number }).__storyP;
+      if (typeof forced === "number") target = cur = clamp(forced);
       cur += (target - cur) * (reduced || !Number.isNaN(pinned) ? 1 : 0.09);
       draw(cur, now / 1000);
       const shown = Math.round(cur * 1000) / 1000;
