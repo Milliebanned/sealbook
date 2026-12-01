@@ -245,12 +245,58 @@ export function ScrollStory() {
       foldMat,
     );
     front.add(folds);
+    // The flap: a rounded tip and bevelled edges, lined inside like a good envelope.
     const flapShape = new THREE.Shape();
     flapShape.moveTo(-1.2, 0);
     flapShape.lineTo(1.2, 0);
-    flapShape.lineTo(0, -0.92);
+    flapShape.lineTo(0.16, -0.8);
+    flapShape.quadraticCurveTo(0, -0.93, -0.16, -0.8);
     flapShape.lineTo(-1.2, 0);
-    const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape, { depth: 0.02, bevelEnabled: false }), satin);
+    const flapGeo = new THREE.ExtrudeGeometry(flapShape, { depth: 0.014, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 });
+    const flap = new THREE.Mesh(flapGeo, satin);
+    const linerTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 512;
+      const g = c.getContext("2d")!;
+      const grad = g.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0, "#0f3b37");
+      grad.addColorStop(1, "#0a1f1d");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 1024, 512);
+      // A fine guilloche-like line pattern, as on security paper.
+      g.strokeStyle = "rgba(95, 217, 200, 0.18)";
+      g.lineWidth = 2;
+      for (let i = -512; i < 1024; i += 18) {
+        g.beginPath();
+        g.moveTo(i, 0);
+        g.bezierCurveTo(i + 120, 160, i - 60, 340, i + 90, 512);
+        g.stroke();
+      }
+      g.fillStyle = "rgba(155, 254, 216, 0.55)";
+      g.font = "600 30px Inter, system-ui, sans-serif";
+      g.textAlign = "center";
+      g.fillText("SEALED · ML-KEM-1024 · TIME-LOCKED", 512, 470);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 16;
+      return t;
+    })();
+    const linerGeo = new THREE.ShapeGeometry(flapShape, 16);
+    // Map the liner texture across the flap's bounding box (x -1.2..1.2, y -0.93..0).
+    const uv = linerGeo.attributes.uv as THREE.BufferAttribute;
+    const pos = linerGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + 1.2) / 2.4, -pos.getY(i) / 0.93);
+    const liner = new THREE.Mesh(linerGeo, new THREE.MeshStandardMaterial({ map: linerTex, roughness: 0.55, metalness: 0.1, side: THREE.BackSide }));
+    liner.scale.setScalar(0.96);
+    liner.position.set(0, -0.01, -0.012);
+    flap.add(liner);
+    const flapEdge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.ShapeGeometry(flapShape, 16), 30),
+      new THREE.LineBasicMaterial({ color: 0x5fd9c8, transparent: true, opacity: 0.45 }),
+    );
+    flapEdge.position.z = 0.03;
+    flap.add(flapEdge);
     const hinge = new THREE.Group();
     hinge.position.set(0, 0.76, 0.05);
     hinge.add(flap);

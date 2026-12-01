@@ -193,3 +193,8 @@
 .faq p { color: var(--ink-2); line-height: 1.6; margin: 12px 0 0; font-size: 15px; }
 .faq a { color: var(--teal-deep); text-decoration: underline; text-underline-offset: 3px; }
 .faq code { font-size: 13px; background: rgba(0, 0, 0, 0.05); padding: 1px 6px; border-radius: 6px; }
+
+.badge.live { text-decoration: none; color: var(--ink); font-variant-numeric: tabular-nums; }
+.badge.live:hover { border-color: var(--teal); }
+.badge.live .narrow { display: none; }
+@media (max-width: 600px) { .badge.live .wide { display: none; } .badge.live .narrow { display: inline; } .badge.live { white-space: nowrap; } }

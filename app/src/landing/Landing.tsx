@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { evmAuctions, type EvmAuction } from "../lib/chain";
 import { REPO, short } from "../lib/config";
 import type { Connected } from "../lib/wallet";
 import { LiquidCanvas } from "./LiquidCanvas";
@@ -11,7 +12,24 @@ import { QOREX_DOWNLOAD_URLS } from "@qorechain/qorex-types";
 // The 3D story pulls in three.js; load it after the hero is on screen.
 const ScrollStory = lazy(() => import("./ScrollStory").then((m) => ({ default: m.ScrollStory })));
 
+/** The auction taking bids right now, if any, for the hero badge. */
+function useLiveAuction() {
+  const [a, setA] = useState<EvmAuction | null>(null);
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    evmAuctions()
+      .then((list) => setA(list.find((x) => x.status === "open" && x.closeTime > Date.now() / 1000) ?? null))
+      .catch(() => {});
+    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return a && a.closeTime > now ? { id: a.id, left: a.closeTime - now } : null;
+}
+
+const left = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
+
 export function Landing({ wallet, onConnect, connectError }: { wallet: Connected | null; onConnect: () => void; connectError: string }) {
+  const live = useLiveAuction();
   return (
     <div className={`landing ${new URLSearchParams(location.search).has("story") ? "story-pinned" : ""}`}>
       <nav className="l-nav">
@@ -36,11 +54,24 @@ export function Landing({ wallet, onConnect, connectError }: { wallet: Connected
       <header className="hero">
         <LiquidCanvas />
         <div className="hero-inner">
-          <div className="badge reveal">
-            <span>Sealbook</span>
-            <Seal size={14} />
-            <span className="muted">live on QoreChain testnet</span>
-          </div>
+          {live ? (
+            <a className="badge reveal live" href={`#/a/${live.id}`}>
+              <i className="dot-live" />
+              <span className="wide">Auction {live.id} is taking sealed bids</span>
+              <span className="narrow">Auction {live.id} · bidding</span>
+              <Seal size={14} />
+              <span className="muted">
+                <span className="wide">closes in </span>
+                {left(live.left)} →
+              </span>
+            </a>
+          ) : (
+            <div className="badge reveal">
+              <span>Sealbook</span>
+              <Seal size={14} />
+              <span className="muted">live on QoreChain testnet</span>
+            </div>
+          )}
           <h1 className="reveal">
             Sealed bids. One settlement.
             <br />

@@ -28,7 +28,8 @@ export function ProofStrip() {
           .catch(() => []),
       ]);
       const settled = auctions.filter((a) => a.status === "settled");
-      const latest = settled[0];
+      // The newest settlement already in the Native-lane copy (it can lag a few minutes).
+      const latest = settled.find((a) => snap?.txs?.auctions[a.id]?.settled);
       const tx = latest ? snap?.txs?.auctions[latest.id]?.settled : undefined;
       const runs = drill as { attempts: { stolen: boolean }[] }[];
       setP({
