@@ -7,6 +7,7 @@ Sealbook is a sealed-bid issuance desk for tokenized bonds on QoreChain, built f
 - **Live app:** https://milliebanned.github.io/sealbook/ (qorechain-diana testnet, QoreX wallet)
 - **Verify it yourself, no wallet:** https://milliebanned.github.io/sealbook/#/verify
 - **Q-Day drill, attack log:** https://milliebanned.github.io/sealbook/#/drill
+- **Slides (PDF):** [docs/deck.pdf](docs/deck.pdf)
 
 ## Check it in three steps (no wallet needed)
 

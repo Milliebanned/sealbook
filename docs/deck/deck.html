@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sealbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#141414; --ink2:#3d3d3d; --grey:#7a7a7a; --teal:#46a39a; --deep:#2f7f78; --line:#e3e6e3; --violet:#6d5ff0; }
+* { box-sizing:border-box; margin:0; }
+body { font-family:Inter, system-ui, sans-serif; color:var(--ink); background:#fff; }
+.s { width:1920px; height:1080px; padding:110px 130px; position:relative; overflow:hidden; page-break-after:always;
+  background: radial-gradient(55% 50% at 6% 0%, #dff4ec, transparent 70%), radial-gradient(45% 45% at 100% 4%, #ebe8fb, transparent 70%), radial-gradient(60% 45% at 60% 100%, #f7efe4, transparent 70%), #f5f7f4; }
+.n { position:absolute; left:130px; bottom:56px; font:600 20px ui-monospace, Menlo, monospace; color:var(--deep); }
+.brand { position:absolute; right:130px; bottom:52px; font-weight:700; font-size:24px; letter-spacing:-0.03em; }
+h1 { font-size:128px; letter-spacing:-0.065em; line-height:0.98; font-weight:700; }
+h2 { font-size:76px; letter-spacing:-0.06em; line-height:1.02; font-weight:700; margin-bottom:40px; }
+.accent { color:var(--teal); }
+.lede { font-size:34px; line-height:1.45; color:var(--ink2); max-width:1250px; }
+.eyebrow { display:inline-block; font-size:22px; font-weight:600; color:var(--deep); background:rgba(70,163,154,.13); padding:8px 18px; border-radius:99px; margin-bottom:34px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:start; }
+.card { background:rgba(255,255,255,.8); border:1px solid var(--line); border-radius:28px; padding:34px 38px; }
+.card b { font-size:30px; letter-spacing:-0.02em; display:block; margin-bottom:10px; }
+.card p { font-size:24px; line-height:1.5; color:var(--ink2); }
+.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+.grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+.big { font-size:72px; font-weight:700; letter-spacing:-0.05em; }
+.small { font-size:22px; color:var(--grey); line-height:1.4; }
+img.shot { width:100%; border-radius:24px; border:1px solid var(--line); box-shadow:0 30px 60px -30px rgba(20,60,55,.35); }
+table { border-collapse:collapse; width:100%; font-size:25px; }
+td, th { text-align:left; padding:16px 18px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:18px; text-transform:uppercase; letter-spacing:.08em; color:var(--grey); font-weight:600; }
+td b { font-weight:600; }
+.mono { font-family:ui-monospace, Menlo, monospace; font-size:21px; color:var(--deep); }
+ol.steps { list-style:none; padding:0; display:grid; gap:22px; counter-reset:s; }
+ol.steps li { font-size:29px; line-height:1.4; padding-left:70px; position:relative; color:var(--ink2); }
+ol.steps li b { color:var(--ink); }
+ol.steps li::before { counter-increment:s; content:"0" counter(s); position:absolute; left:0; top:2px; font:600 24px ui-monospace, Menlo, monospace; color:var(--deep); }
+.pill { display:inline-block; padding:10px 22px; border-radius:99px; background:var(--ink); color:#fff; font-weight:600; font-size:24px; margin-right:14px; }
+ul.plain { padding-left:0; list-style:none; display:grid; gap:16px; }
+ul.plain li { font-size:27px; line-height:1.45; color:var(--ink2); padding-left:34px; position:relative; }
+ul.plain li::before { content:""; position:absolute; left:4px; top:15px; width:12px; height:12px; border-radius:50%; background:var(--teal); }
+</style></head><body>
+
+<section class="s" style="background:#fff;">
+  <div style="position:absolute; inset:0; background:
+    radial-gradient(38% 55% at 88% 22%, rgba(0,212,242,.55), transparent 70%),
+    radial-gradient(34% 50% at 78% 70%, rgba(155,254,216,.75), transparent 70%),
+    radial-gradient(30% 40% at 100% 95%, rgba(70,163,154,.45), transparent 70%), #fff;"></div>
+  <div style="position:relative; padding-top:120px;">
+    <span class="eyebrow">Build Before Q-Day · Cross-VM track</span>
+    <h1>Sealbook</h1>
+    <p class="lede" style="margin-top:34px; max-width:900px;">Bonds sold by sealed bid, settled across two virtual machines in one transaction. Nobody, us included, reads a bid before close. A stolen classical key moves nothing.</p>
+    <p style="margin-top:60px;"><span class="pill">milliebanned.github.io/sealbook</span><span class="small">live on qorechain-diana · MIT</span></p>
+  </div>
+</section>
+
+<section class="s">
+  <span class="eyebrow">The problem</span>
+  <h2>Issuing a bond by auction<br><span class="accent">leaks, splits and breaks.</span></h2>
+  <div class="grid3">
+    <div class="card"><b>Bids leak</b><p>Whoever can read bids before close can front-run them. Usually that is the platform itself.</p></div>
+    <div class="card"><b>Settlement splits</b><p>The bond lives on one chain and the cash on another. Two settlements can disagree, and one side gets paid without delivering.</p></div>
+    <div class="card"><b>Keys break</b><p>On Q-Day a quantum computer recovers classical private keys from public keys. Every secp256k1-only account is open.</p></div>
+  </div>
+</section>
+
+<section class="s">
+  <span class="eyebrow">How it works</span>
+  <div class="cols">
+    <div>
+      <h2 style="font-size:64px;">One auction,<br>two lanes, <span class="accent">one transaction.</span></h2>
+      <ol class="steps">
+        <li><b>Issue.</b> One EVM transaction locks the bonds and opens the auction in the Native escrow through the CrossVM bridge.</li>
+        <li><b>Bid.</b> The browser seals price and quantity with ML-KEM-1024, time-locks it with drand to the round after close, and locks the cash on the Native lane.</li>
+        <li><b>Open.</b> After close the drand round is public; two of three holders release the key shares, each signed with ML-DSA-87.</li>
+        <li><b>Settle.</b> The escrow checks every opening, clears at one price, pays and refunds; its reply delivers the bonds, in the same transaction.</li>
+      </ol>
+    </div>
+    <img class="shot" src="lanes.png" style="margin-top:40px;">
+  </div>
+</section>
+
+<section class="s">
+  <span class="eyebrow">Cross-VM, all the way down</span>
+  <div class="cols" style="grid-template-columns:1.05fr .95fr;">
+    <div>
+      <h2 style="font-size:62px;">Value moves on <span class="accent">both</span> lanes, in one transaction.</h2>
+      <ul class="plain">
+        <li>Our own Native contract, <b>sealbook-escrow</b>, uploaded and listed on the bridge by governance (proposals 51 and 53), pinned to its code, no admin.</li>
+        <li>It holds the cash, checks commitments, computes the clearing price, pays the issuer and refunds bidders.</li>
+        <li>Its reply tells SealbookHouse whom to deliver bonds to. If either side refuses, neither moves: a tampered settlement was refused on chain.</li>
+        <li>Not a receipt: cash and bonds both change hands.</li>
+      </ul>
+    </div>
+    <img class="shot" src="auction.png">
+  </div>
+</section>
+
+<section class="s">
+  <span class="eyebrow">Post-quantum, layer by layer</span>
+  <h2 style="font-size:66px;">Every step has a post-quantum guard.</h2>
+  <table>
+    <tr><th>Step</th><th>Guard</th><th>Enforced by</th></tr>
+    <tr><td><b>Lock cash, reveal, reclaim</b></td><td>Hybrid secp256k1 + ML-DSA-87 signature on every Native transaction</td><td>the chain</td></tr>
+    <tr><td><b>Publish the auction key</b></td><td>Issuer's ML-DSA-87 signature; every holder needs a proven key</td><td>pqcVerify + pqcKeyStatus in SealbookKeys</td></tr>
+    <tr><td><b>Release a key share</b></td><td>Holder's ML-DSA-87 signature over the share, after close only</td><td>pqcVerify in SealbookKeys</td></tr>
+    <tr><td><b>Seal a bid, deal the shares</b></td><td>ML-KEM-1024 (QoreSeal), inside a drand time-lock</td><td>cryptography: no round before close, no key without two holders</td></tr>
+    <tr><td><b>Hold the bond</b></td><td>Only accounts with a registered ML-DSA-87 key</td><td>Asset Kit guard (pqcKeyStatus), fails closed</td></tr>
+  </table>
+</section>
+
+<section class="s">
+  <span class="eyebrow">Proven on chain</span>
+  <div class="cols" style="grid-template-columns:.9fr 1.1fr;">
+    <div>
+      <h2 style="font-size:62px;">Every claim has <span class="accent">a transaction.</span></h2>
+      <div class="grid4" style="grid-template-columns:1fr 1fr; gap:30px 20px; margin-bottom:30px;">
+        <div><div class="big">16</div><div class="small">auctions settled, each in one transaction</div></div>
+        <div><div class="big">169</div><div class="small">bonds delivered on the EVM lane</div></div>
+        <div><div class="big">91/91</div><div class="small">stolen-key attacks refused (drill every 3 h)</div></div>
+        <div><div class="big">0</div><div class="small">bids readable before close, even to us</div></div>
+      </div>
+      <p class="small">As of 1 December 2026. Live figures on the site; every hash in deployments/diana.json.</p>
+    </div>
+    <img class="shot" src="verify.png">
+  </div>
+</section>
+
+<section class="s">
+  <span class="eyebrow">Try it</span>
+  <div class="cols">
+    <div>
+      <h2 style="font-size:62px;">No wallet needed <span class="accent">to try it.</span></h2>
+      <ol class="steps">
+        <li><b>Issue a demo series</b> on the Auctions page: a real auction opens on both lanes in about 35 seconds.</li>
+        <li><b>Bid without a wallet.</b> Your bid is sealed and time-locked in your browser; a test-only relay only broadcasts it.</li>
+        <li><b>Watch it settle</b> a few minutes after close, in one transaction.</li>
+        <li><b>Or bid from your own account</b> with QoreX, and verify everything on the Verify and Q-Day drill pages.</li>
+      </ol>
+    </div>
+    <img class="shot" src="drill.png" style="margin-top:30px;">
+  </div>
+</section>
+
+<section class="s">
+  <span class="eyebrow">Tested, and honest about limits</span>
+  <div class="cols">
+    <div class="card">
+      <b>Tests, on every push</b>
+      <ul class="plain" style="margin-top:14px;">
+        <li>Rust: 20,000 random order books and 300 full random auctions with real balances; planted bugs are caught.</li>
+        <li>Solidity: 1,000-run fuzzing and a 128,000-call invariant run; bonds are never created or lost.</li>
+        <li>Two browser tests bid on the live testnet: with a wallet, and without one.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <b>Limits</b>
+      <ul class="plain" style="margin-top:14px;">
+        <li>Testnet only: cross-VM calls are paused on mainnet.</li>
+        <li>The demo's three key holders are ours: we can no longer read bids early, but could withhold shares; bidders can self-reveal and reclaim.</li>
+        <li>drand's time-lock is not post-quantum; the ML-KEM layer inside is.</li>
+        <li>Cash is test QOR; the escrow's denomination is fixed at creation.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid4" style="margin-top:56px; grid-template-columns:repeat(4, minmax(0, 1fr));">
+    <div class="card"><b>Live app</b><p class="mono" style="font-size:18px; ">milliebanned.github.io/<wbr>sealbook</p></div>
+    <div class="card"><b>Verify, no wallet</b><p class="mono" style="font-size:18px;">…/sealbook/#/verify</p></div>
+    <div class="card"><b>Q-Day drill</b><p class="mono" style="font-size:18px;">…/sealbook/#/drill</p></div>
+    <div class="card"><b>Source (MIT)</b><p class="mono" style="font-size:18px; ">github.com/<wbr>Milliebanned/<wbr>sealbook</p></div>
+  </div>
+</section>
+</body></html>
