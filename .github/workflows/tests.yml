@@ -81,3 +81,6 @@ jobs:
         working-directory: scripts
       - run: npm run e2e -- --account alice
         working-directory: scripts
+      - name: No-wallet path through the deployed relay
+        run: npm run e2e:guest
+        working-directory: scripts

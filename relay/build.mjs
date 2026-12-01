@@ -19,7 +19,7 @@ await build({
   entryPoints: [path.join(here, "handler.ts")],
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node22",
   format: "esm",
   outfile: path.join(fn, "index.mjs"),
   nodePaths: [path.join(repo, "scripts", "node_modules")],
@@ -28,6 +28,6 @@ await build({
 });
 fs.copyFileSync(path.join(repo, "deployments", "diana.json"), path.join(fn, "data", "deployments", "diana.json"));
 for (const f of fs.readdirSync(path.join(repo, "scripts", "abi"))) fs.copyFileSync(path.join(repo, "scripts", "abi", f), path.join(fn, "data", "scripts", "abi", f));
-fs.writeFileSync(path.join(fn, ".vc-config.json"), JSON.stringify({ runtime: "nodejs20.x", handler: "index.mjs", launcherType: "Nodejs", maxDuration: 60 }, null, 2));
+fs.writeFileSync(path.join(fn, ".vc-config.json"), JSON.stringify({ runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", maxDuration: 60 }, null, 2));
 fs.writeFileSync(path.join(out, "config.json"), JSON.stringify({ version: 3, routes: [{ src: "/api/(.*)", dest: "/api" }] }, null, 2));
 console.log("built", path.relative(repo, fn), `${(fs.statSync(path.join(fn, "index.mjs")).size / 1e6).toFixed(1)} MB`);
