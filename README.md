@@ -15,12 +15,10 @@
 
 Built for the Build Before Q-Day Developer Fest, **Cross-VM** track.
 
-| | |
-|---|---|
-| **Live app** | https://milliebanned.github.io/sealbook/ (try it without a wallet) |
-| **Verify it yourself** | https://milliebanned.github.io/sealbook/#/verify |
-| **Q-Day drill** | https://milliebanned.github.io/sealbook/#/drill |
-| **Slides** | [docs/deck.pdf](docs/deck.pdf) |
+- **Live app:** https://milliebanned.github.io/sealbook/ (try it without a wallet)
+- **Verify it yourself:** https://milliebanned.github.io/sealbook/#/verify
+- **Q-Day drill:** https://milliebanned.github.io/sealbook/#/drill
+- **Slides:** [docs/deck.pdf](docs/deck.pdf)
 
 **Contents:** [Check it in three steps](#check-it-in-three-steps-no-wallet-needed) · [The problem](#the-problem) · [Who it is for](#who-it-is-for) · [How it works](#how-sealbook-works) · [Why a stolen key moves nothing](#why-a-stolen-classical-key-moves-nothing) · [On chain](#on-chain-qorechain-diana) · [Tests](#tests) · [Run it yourself](#run-it-yourself) · [Honest limits](#honest-limits) · [Credits](#credits)
 
