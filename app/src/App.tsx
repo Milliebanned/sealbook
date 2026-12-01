@@ -93,7 +93,7 @@ function Home() {
 
       <IssueForm />
 
-      <div className="viewer">
+      <div className="viewer filters">
         {(["all", "live", "settled"] as Filter[]).map((f) => (
           <button key={f} className={`chip ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>
             {f === "all" ? "All" : f === "live" ? "Live now" : "Settled"}

@@ -56,14 +56,16 @@ async function withSequenceRetry<T>(f: () => Promise<T>): Promise<T> {
 export async function relayInfo() {
   const [desk, guest] = await Promise.all([loadAccount("desk"), loadAccount("guest")]);
   const d = loadDeployment();
+  // Balances are for display only: a slow chain read must not make the relay look down.
+  const soft = <T>(p: Promise<T>) => p.catch(() => null);
   const [deskQor, guestQor, deskBonds] = await Promise.all([
-    balance(desk.unified.cosmos),
-    balance(guest.unified.cosmos),
-    read<bigint>("QBond", d.bond as Hex, "balanceOf", [desk.unified.evm]),
+    soft(balance(desk.unified.cosmos)),
+    soft(balance(guest.unified.cosmos)),
+    soft(read<bigint>("QBond", d.bond as Hex, "balanceOf", [desk.unified.evm])),
   ]);
   return {
-    desk: { address: desk.unified.cosmos, evm: desk.unified.evm, qor: deskQor.toString(), bonds: deskBonds.toString() },
-    guest: { address: guest.unified.cosmos, evm: guest.unified.evm, qor: guestQor.toString() },
+    desk: { address: desk.unified.cosmos, evm: desk.unified.evm, qor: deskQor?.toString() ?? null, bonds: deskBonds?.toString() ?? null },
+    guest: { address: guest.unified.cosmos, evm: guest.unified.evm, qor: guestQor?.toString() ?? null },
     limits: LIMITS,
   };
 }

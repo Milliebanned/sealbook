@@ -24,8 +24,19 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 }
 
 let info: Promise<RelayInfo | null> | null = null;
+/** Tries three times (a cold start or a slow chain read can fail once) before giving up. */
 export function relayInfo(): Promise<RelayInfo | null> {
-  info ??= call<RelayInfo>("/api/info").catch(() => null);
+  info ??= (async () => {
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await call<RelayInfo>("/api/info");
+      } catch {
+        await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      }
+    }
+    info = null; // let the next page view try again
+    return null;
+  })();
   return info;
 }
 

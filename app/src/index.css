@@ -214,3 +214,6 @@ th { color: var(--grey); font-weight: 500; }
 .issue-fields button { height: 40px; }
 @media (max-width: 760px) { .issue-fields { grid-template-columns: 1fr 1fr; } .issue-fields button { grid-column: 1 / -1; } }
 .issue-fields button.primary { margin-top: 0; }
+.viewer.filters { margin: 0 0 22px; }
+.issue + .viewer.filters, p + .viewer.filters { margin-top: 8px; }
+.relay-down { margin: -16px 0 18px; }

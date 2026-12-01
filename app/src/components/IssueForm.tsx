@@ -31,8 +31,8 @@ export function IssueForm() {
   if (relay === undefined) return null;
   if (relay === null)
     return (
-      <p className="quiet small">
-        The no-wallet demo relay is not reachable right now. Auctions still open every few hours, and you can bid with QoreX.
+      <p className="quiet small relay-down">
+        The no-wallet demo relay did not answer. Reload in a minute; meanwhile auctions still open every few hours, and you can bid with QoreX.
       </p>
     );
 
