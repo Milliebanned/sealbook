@@ -1,13 +1,28 @@
+<p align="center">
+  <img src="docs/cover.png" alt="Sealbook: sealed-bid bond auctions, safe after Q-Day" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://milliebanned.github.io/sealbook/"><img alt="Live on QoreChain testnet" src="https://img.shields.io/badge/live-QoreChain%20testnet-46a39a"></a>
+  <a href="https://github.com/Milliebanned/sealbook/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/Milliebanned/sealbook/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-141414"></a>
+  <a href="https://build.qorechain.io/p/sealbook"><img alt="Build Before Q-Day" src="https://build.qorechain.io/badge/sealbook.svg"></a>
+</p>
+
 # Sealbook
 
-**Bonds sold by sealed bid, settled across two virtual machines in one transaction. A stolen classical key moves nothing.**
+**Sealed-bid bond auctions, safe after Q-Day.** Bids stay sealed until the auction closes, even from us. One transaction then swaps the bonds for the cash across QoreChain's EVM and Native lanes, or nothing moves. A stolen classical key moves nothing.
 
-Sealbook is a sealed-bid issuance desk for tokenized bonds on QoreChain, built for the Build Before Q-Day Developer Fest (**Cross-VM** track).
+Built for the Build Before Q-Day Developer Fest, **Cross-VM** track.
 
-- **Live app:** https://milliebanned.github.io/sealbook/ (qorechain-diana testnet, QoreX wallet)
-- **Verify it yourself, no wallet:** https://milliebanned.github.io/sealbook/#/verify
-- **Q-Day drill, attack log:** https://milliebanned.github.io/sealbook/#/drill
-- **Slides (PDF):** [docs/deck.pdf](docs/deck.pdf)
+| | |
+|---|---|
+| **Live app** | https://milliebanned.github.io/sealbook/ (try it without a wallet) |
+| **Verify it yourself** | https://milliebanned.github.io/sealbook/#/verify |
+| **Q-Day drill** | https://milliebanned.github.io/sealbook/#/drill |
+| **Slides** | [docs/deck.pdf](docs/deck.pdf) |
+
+**Contents:** [Check it in three steps](#check-it-in-three-steps-no-wallet-needed) · [The problem](#the-problem) · [Who it is for](#who-it-is-for) · [How it works](#how-sealbook-works) · [Why a stolen key moves nothing](#why-a-stolen-classical-key-moves-nothing) · [On chain](#on-chain-qorechain-diana) · [Tests](#tests) · [Run it yourself](#run-it-yourself) · [Honest limits](#honest-limits) · [Credits](#credits)
 
 ## Check it in three steps (no wallet needed)
 
@@ -19,12 +34,20 @@ To bid yourself: install QoreX, switch it to Testnet, take test QOR from the fau
 
 ## The problem
 
-When an asset and its payment live on different ledgers, settlement is either trusted (one side delivers first) or slow. On QoreChain the two lanes also have different security:
+Companies raise money by selling bonds, and the bonds are often sold at auction: investors send sealed bids saying how many bonds they want and at what price.
 
-- every **Native** transaction must carry a hybrid secp256k1 + ML-DSA-87 signature
-- the **EVM** lane is classical inside a window that only an ML-DSA-87 signature can open
+1. **A middleman runs the auction.** Everyone has to trust them not to peek at the bids, and to deliver the bonds once they are paid.
+2. **On a blockchain, every bid is public** the moment it is sent, so the middleman's job cannot simply move on chain.
+3. **Q-Day breaks today's keys.** Quantum computers will recover the classical keys that protect the money.
 
-Sealed-bid issuance adds a second problem: nobody, the issuer and the platform included, may read a bid before bidding closes. Not with a quantum computer, and not by holding the keys.
+On QoreChain there is one more twist: the bond belongs on the EVM lane, where tokens compose with other contracts, while the safest place for cash is the Native lane, where every transaction carries a post-quantum signature. Two ledgers means two settlements that could disagree.
+
+## Who it is for
+
+- **Issuers** raising money with tokenized bonds: companies, funds, DAOs, public bodies.
+- **Investors** who want a fair price without trusting a middleman, and without their bid leaking before close.
+
+Sealbook replaces the middleman with contracts: bids are sealed until close (even from us), the clearing price is computed on chain, and one transaction delivers the bonds and pays the issuer, or nothing happens.
 
 ## How Sealbook works
 
@@ -122,6 +145,10 @@ Every deployment and settlement transaction is listed in [`deployments/diana.jso
 | Settlement after signed releases (auction 10) | [0x2fcd2d15…](https://explore.qore.network/tx/0x2fcd2d1572902f2174191e71780604974d915cdee8eae4332ace8a0f4fff79ee?network=testnet) |
 | A bid placed through the website in a browser (end-to-end test, auction 11) | [028C5BA122…](https://explore.qore.network/tx/028C5BA12283D7269472740C9848CF4C840F17A8ADF10759FBD163C6BD7A6FC3?network=testnet) |
 | …that browser-sealed bid opens after close and wins 3 bonds in the settlement (auction 11) | [0xd2273de4…](https://explore.qore.network/tx/0xd2273de44756ff5a04d0e3ab225041291e3f8830ba06a7ebac54df529d427635?network=testnet) |
+| Nobody reads a bid early: a bid placed through the website, time-locked with drand (auction 12) | [414B3FFF58…](https://explore.qore.network/tx/414B3FFF58AEEFA6915F187F2A0924B6FFB66A788872C380173707F4CFA0B0D6?network=testnet) |
+| …after close the public drand round unlocks it, two key shares open it, and it settles (auction 12) | [0x8d080c78…](https://explore.qore.network/tx/0x8d080c78eac593ce4c795261d4125ee3c59b53ff35f180d03f91a3be091d8eb7?network=testnet) |
+| No wallet: a visitor issues a demo series from the website, opened on both lanes in one tx (auction 21) | [0x93766704…](https://explore.qore.network/tx/0x9376670452d4dd766bec25df2bf1cc9266f3f5ee5b4e83a4574d4f2c84d740a2?network=testnet) |
+| …their sealed bid wins 5 bonds when the keeper settles it (auction 21) | [0x6a5d884a…](https://explore.qore.network/tx/0x6a5d884a830d2869753ee3df7a045aee22da9e64494ba5b0781302457798a9db?network=testnet) |
 
 ## Verify the Native contract build
 
@@ -145,7 +172,8 @@ Compare with `GET /cosmwasm/wasm/v1/code/867` (`data_hash`). Built on Apple Sili
 (cd native && cargo test)      # 28, including two property tests (below)
 (cd evm && forge test)         # 41 + 3 invariants: unit, 1,000-run fuzz, 128,000-call invariant run
 (cd scripts && npm test)       # 7: commitment vector, 2-of-3 key rebuild, envelope binding
-(cd scripts && npm run e2e)    # a real browser bids through the site on the live testnet (11 checks)
+(cd scripts && npm run e2e)    # a real browser bids through the site on the live testnet (13 checks)
+(cd scripts && npm run e2e:guest)  # no wallet: issue a series and bid through the relay (7 checks)
 ```
 
 All of it except the live end-to-end run happens on every push ([tests workflow](.github/workflows/tests.yml)).
@@ -156,7 +184,7 @@ All of it except the live end-to-end run happens on every push ([tests workflow]
 
 **ML-DSA-87 on chain (Solidity).** The SealbookKeys tests stand in for both precompiles and check that a signature from another key, over other contents, for another share, on another contract or chain, from an unproven key, or with the precompiles off is refused.
 
-**End to end in a browser.** `npm run e2e` serves the built site, connects a wallet, types a bid, and lets the site seal it and build the transaction. Only the QoreX popup is replaced: a stand-in with the same `window.qorex.native` interface signs with the test account's own secp256k1 and ML-DSA-87 keys and broadcasts. The test then checks on chain that the escrow holds the bid, that its commitment matches the opening the browser saved, and that the price is not visible in the transaction.
+**End to end in a browser.** `npm run e2e:guest` issues a demo series and bids on it without a wallet, through the deployed relay, and checks the result on chain; `E2E_SITE=https://milliebanned.github.io/sealbook/` runs it against the published site. `npm run e2e` serves the built site, connects a wallet, types a bid, and lets the site seal it and build the transaction. Only the QoreX popup is replaced: a stand-in with the same `window.qorex.native` interface signs with the test account's own secp256k1 and ML-DSA-87 keys and broadcasts. The test then checks on chain that the escrow holds the bid, that its commitment matches the opening the browser saved, and that the price is not visible in the transaction.
 
 The two lanes are written in two languages, so conformance tests pin the boundary:
 - Rust parses the exact JSON that Solidity sends.
@@ -171,6 +199,7 @@ npm run sb -- help                      # every command
 npm run sb -- account new alice         # test-only keys in ~/.config/sealbook
 npm run sb -- register alice            # ML-DSA-87 key with proof of possession
 npm run sb -- bid alice <auction> <price uqor> <qty>
+npm run sb -- peek <auction>            # try to read every bid now: refused until close, even for us
 npm run keeper                          # one keeper pass
 npm run drill                           # the Q-Day drill
 ```
