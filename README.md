@@ -15,6 +15,7 @@
 
 Built for the Build Before Q-Day Developer Fest, **Cross-VM** track.
 
+- **Demo video (1:47):** https://youtu.be/nvVjCMSFL-Q
 - **Live app:** https://milliebanned.github.io/sealbook/ (try it without a wallet)
 - **Verify it yourself:** https://milliebanned.github.io/sealbook/#/verify
 - **Q-Day drill:** https://milliebanned.github.io/sealbook/#/drill
