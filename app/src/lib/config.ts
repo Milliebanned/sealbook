@@ -32,8 +32,9 @@ export interface Deployment {
 
 export const DEPLOYMENT = deployment as unknown as Deployment;
 
-export const txUrl = (hash: string) => `${NET.explorer}/tx/${hash}`;
-export const addrUrl = (a: string) => `${NET.explorer}/address/${a}`;
+// The explorer opens on Mainnet unless told otherwise.
+export const txUrl = (hash: string) => `${NET.explorer}/tx/${hash}?network=testnet`;
+export const addrUrl = (a: string) => `${NET.explorer}/address/${a}?network=testnet`;
 
 export const fmtQor = (uqor: bigint | string | number) => {
   const n = Number(BigInt(uqor)) / 1e6;

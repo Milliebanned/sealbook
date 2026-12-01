@@ -9,3 +9,4 @@ node_modules/
 .DS_Store
 app/dist/
 relay/.vercel/
+scripts/video/

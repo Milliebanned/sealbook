@@ -33,4 +33,5 @@ export const DEPLOYMENT_FILE = path.join(REPO, "deployments", "diana.json");
 export const EVM_OUT = path.join(REPO, "evm", "out");
 export const WASM_FILE = path.join(REPO, "native", "artifacts", "sealbook_escrow.wasm");
 
-export const txLink = (hash: string) => `${NET.explorer}/tx/${hash}`;
+// The explorer opens on Mainnet unless told otherwise.
+export const txLink = (hash: string) => `${NET.explorer}/tx/${hash}?network=testnet`;

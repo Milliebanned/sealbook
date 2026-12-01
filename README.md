@@ -76,7 +76,7 @@ Sealed-bid issuance adds a second problem: nobody, the issuer and the platform i
 | release a share as a key holder | each release needs that holder's ML-DSA-87 signature over the share, checked by `pqcVerify` |
 | hold or receive bonds without a PQ key | QBond checks `pqcKeyStatus` on every transfer and fails closed |
 
-The [Q-Day drill](drill/VICTIM.md) proves the first four on chain, every six hours, with a published key. The key swap was tried on chain with the issuer's own account and refused: [0x3fd7a4…](https://explore.qore.network/tx/0x3fd7a46cc42f2417eb0ee64f89bc6fc53259dec46413d1465ae01dacd6ec81ef).
+The [Q-Day drill](drill/VICTIM.md) proves the first four on chain, every three hours, with a published key. The key swap was tried on chain with the issuer's own account and refused: [0x3fd7a4…](https://explore.qore.network/tx/0x3fd7a46cc42f2417eb0ee64f89bc6fc53259dec46413d1465ae01dacd6ec81ef?network=testnet).
 
 ## What runs where
 
@@ -107,21 +107,21 @@ Every deployment and settlement transaction is listed in [`deployments/diana.jso
 
 | What | Transaction |
 |---|---|
-| A sealed auction opens on both lanes in one EVM tx (auction 5) | [0xae302c23…](https://explore.qore.network/tx/0xae302c23ee0f860c14e8f6c0d2ae49d076d399c0732694e223a5b883dec8011f) |
-| Bid sealed with ML-KEM-1024, cash locked, hybrid-signed (secp256k1 + ML-DSA-87) | [E4B773B493…](https://explore.qore.network/tx/E4B773B4939C6EA32F38BF05EBC6619DDE21B7FAE2B06358BE1F60F5F72FD836) |
-| Two of three key holders release their shares, only after close | [0xa0aa3b28…](https://explore.qore.network/tx/0xa0aa3b284c6dcf44b1d05fba8bcb0197b073f3b1bc083d7f8ba52ba776b0f85f) |
-| A settlement with one bid altered by 1 uqor is refused: both lanes roll back | [0x90e282e2…](https://explore.qore.network/tx/0x90e282e26de743241323c3a6464603660d061fadd9da8f5468b104797409293f) |
-| The correct settlement: 20 bonds delivered on EVM, cash paid and refunded on Native, one tx | [0x31179dc8…](https://explore.qore.network/tx/0x31179dc81f6396b196b23c77eb5b5ce6cb539bfaa0d773f89e35ebe26034033b) |
-| A bidder reveals their own bid, so the issuer cannot drop it (auction 3) | [DCB6DE664D…](https://explore.qore.network/tx/DCB6DE664D9429C14C2703D7D40971497CFE51D4B323892BD22128F3F6474152) |
-| Settlement uses that self-reveal (auction 3) | [0x2f559339…](https://explore.qore.network/tx/0x2f559339439e882494e7e0b77098ab8c2647768487e03eb4f1595f0678911aff) |
-| Nobody settled in time: bonds go back to the issuer (auction 2) | [0xfe104c8a…](https://explore.qore.network/tx/0xfe104c8a43902e1f5c9566be05b4b7f2e9362923ce2aa5426613635f20617266) |
-| …and each bidder takes their cash back (auction 2) | [3E247BD8C9…](https://explore.qore.network/tx/3E247BD8C9CAEA59BF0AE8AE9255FAF61B24878A4FF1C65BAC43036C7333B479) |
-| Stolen classical key tries to publish its own auction key: refused by `pqcVerify` (auction 10) | [0x3fd7a46c…](https://explore.qore.network/tx/0x3fd7a46cc42f2417eb0ee64f89bc6fc53259dec46413d1465ae01dacd6ec81ef) |
-| Issuer's ML-DSA-87-signed key accepted (auction 10) | [0x0b94f2d3…](https://explore.qore.network/tx/0x0b94f2d34003bf33a5ddf98560fdfd7bc24b7292a1ed67cd1de60c843e11060b) |
-| Key holder releases a share with an ML-DSA-87 signature (auction 10) | [0x25b6e64a…](https://explore.qore.network/tx/0x25b6e64ab5fb585015d7e8d149199a61980567039e762020ab573fd0b3ebd113) |
-| Settlement after signed releases (auction 10) | [0x2fcd2d15…](https://explore.qore.network/tx/0x2fcd2d1572902f2174191e71780604974d915cdee8eae4332ace8a0f4fff79ee) |
-| A bid placed through the website in a browser (end-to-end test, auction 11) | [028C5BA122…](https://explore.qore.network/tx/028C5BA12283D7269472740C9848CF4C840F17A8ADF10759FBD163C6BD7A6FC3) |
-| …that browser-sealed bid opens after close and wins 3 bonds in the settlement (auction 11) | [0xd2273de4…](https://explore.qore.network/tx/0xd2273de44756ff5a04d0e3ab225041291e3f8830ba06a7ebac54df529d427635) |
+| A sealed auction opens on both lanes in one EVM tx (auction 5) | [0xae302c23…](https://explore.qore.network/tx/0xae302c23ee0f860c14e8f6c0d2ae49d076d399c0732694e223a5b883dec8011f?network=testnet) |
+| Bid sealed with ML-KEM-1024, cash locked, hybrid-signed (secp256k1 + ML-DSA-87) | [E4B773B493…](https://explore.qore.network/tx/E4B773B4939C6EA32F38BF05EBC6619DDE21B7FAE2B06358BE1F60F5F72FD836?network=testnet) |
+| Two of three key holders release their shares, only after close | [0xa0aa3b28…](https://explore.qore.network/tx/0xa0aa3b284c6dcf44b1d05fba8bcb0197b073f3b1bc083d7f8ba52ba776b0f85f?network=testnet) |
+| A settlement with one bid altered by 1 uqor is refused: both lanes roll back | [0x90e282e2…](https://explore.qore.network/tx/0x90e282e26de743241323c3a6464603660d061fadd9da8f5468b104797409293f?network=testnet) |
+| The correct settlement: 20 bonds delivered on EVM, cash paid and refunded on Native, one tx | [0x31179dc8…](https://explore.qore.network/tx/0x31179dc81f6396b196b23c77eb5b5ce6cb539bfaa0d773f89e35ebe26034033b?network=testnet) |
+| A bidder reveals their own bid, so the issuer cannot drop it (auction 3) | [DCB6DE664D…](https://explore.qore.network/tx/DCB6DE664D9429C14C2703D7D40971497CFE51D4B323892BD22128F3F6474152?network=testnet) |
+| Settlement uses that self-reveal (auction 3) | [0x2f559339…](https://explore.qore.network/tx/0x2f559339439e882494e7e0b77098ab8c2647768487e03eb4f1595f0678911aff?network=testnet) |
+| Nobody settled in time: bonds go back to the issuer (auction 2) | [0xfe104c8a…](https://explore.qore.network/tx/0xfe104c8a43902e1f5c9566be05b4b7f2e9362923ce2aa5426613635f20617266?network=testnet) |
+| …and each bidder takes their cash back (auction 2) | [3E247BD8C9…](https://explore.qore.network/tx/3E247BD8C9CAEA59BF0AE8AE9255FAF61B24878A4FF1C65BAC43036C7333B479?network=testnet) |
+| Stolen classical key tries to publish its own auction key: refused by `pqcVerify` (auction 10) | [0x3fd7a46c…](https://explore.qore.network/tx/0x3fd7a46cc42f2417eb0ee64f89bc6fc53259dec46413d1465ae01dacd6ec81ef?network=testnet) |
+| Issuer's ML-DSA-87-signed key accepted (auction 10) | [0x0b94f2d3…](https://explore.qore.network/tx/0x0b94f2d34003bf33a5ddf98560fdfd7bc24b7292a1ed67cd1de60c843e11060b?network=testnet) |
+| Key holder releases a share with an ML-DSA-87 signature (auction 10) | [0x25b6e64a…](https://explore.qore.network/tx/0x25b6e64ab5fb585015d7e8d149199a61980567039e762020ab573fd0b3ebd113?network=testnet) |
+| Settlement after signed releases (auction 10) | [0x2fcd2d15…](https://explore.qore.network/tx/0x2fcd2d1572902f2174191e71780604974d915cdee8eae4332ace8a0f4fff79ee?network=testnet) |
+| A bid placed through the website in a browser (end-to-end test, auction 11) | [028C5BA122…](https://explore.qore.network/tx/028C5BA12283D7269472740C9848CF4C840F17A8ADF10759FBD163C6BD7A6FC3?network=testnet) |
+| …that browser-sealed bid opens after close and wins 3 bonds in the settlement (auction 11) | [0xd2273de4…](https://explore.qore.network/tx/0xd2273de44756ff5a04d0e3ab225041291e3f8830ba06a7ebac54df529d427635?network=testnet) |
 
 ## Verify the Native contract build
 
