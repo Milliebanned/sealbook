@@ -24,15 +24,17 @@ function check(cond: unknown, what: string): asserts cond {
   console.log(`  ok  ${what}`);
 }
 
+// E2E_SITE=https://milliebanned.github.io/sealbook/ tests the published site instead of the local build.
 const port = 4317;
-const proc = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: path.resolve(here, "../../app"), stdio: "pipe" });
-await new Promise((r) => setTimeout(r, 4000));
+const site = process.env.E2E_SITE?.replace(/\/?$/, "/") ?? `http://localhost:${port}/`;
+const proc = process.env.E2E_SITE ? null : spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: path.resolve(here, "../../app"), stdio: "pipe" });
+if (proc) await new Promise((r) => setTimeout(r, 4000));
 const b = await chromium.launch();
 try {
   const d = loadDeployment();
   const p = await b.newPage();
   p.on("pageerror", (e) => console.log("  page error:", e.message));
-  await p.goto(`http://localhost:${port}/#/app`);
+  await p.goto(`${site}#/app`);
   await p.getByText("Issue a demo series").waitFor({ timeout: 30_000 });
   await p.getByLabel("Bonds", { exact: true }).fill("10");
   await p.getByLabel("Minimum (QOR)").fill("0.1");
@@ -66,5 +68,5 @@ try {
   console.log(`\nPASS: no-wallet issue + bid, auction ${id}. The keeper settles it a few minutes after close.`);
 } finally {
   await b.close();
-  proc.kill();
+  proc?.kill();
 }
