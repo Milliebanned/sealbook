@@ -199,6 +199,12 @@ export function AuctionPage({ id, wallet }: { id: number; wallet: Connected | nu
             </span>
           </a>
         )}
+        {txs.settled && (
+          <span className="quiet small explorer-note">
+            The explorer tags every EVM-lane transaction "not quantum-safe": its own signature is classical. This one ran inside a window that
+            only an ML-DSA-87 signature could open, which the explorer shows under it.
+          </span>
+        )}
         {txs.expired && (
           <a className="settle-tx" href={txUrl(txs.expired)} target="_blank" rel="noreferrer">
             <span>

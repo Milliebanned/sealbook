@@ -101,7 +101,7 @@ The [Q-Day drill](drill/VICTIM.md) proves the first four on chain, every three h
 | QBond | `0x4ab00fb40d81f6a9a20d2b8d6f2721d96dddf977` (Asset Kit `QoreChainHybridHolderGuard` at `0xf40eb9552c5a20b0a01a3a3af276b5b3dbf09b3f`) |
 | Governance | proposal 51 (store code, passed), proposal 53 (bridge allowlist with pin, passed) |
 
-Every deployment and settlement transaction is listed in [`deployments/diana.json`](deployments/diana.json).
+Every deployment and settlement transaction is listed in [`deployments/diana.json`](deployments/diana.json). The explorer tags every EVM-lane transaction "not quantum-safe", because an EVM transaction's own signature is classical; each of ours ran inside an EVM window that only the account's ML-DSA-87 signature could open, and the explorer shows that window under the transaction.
 
 ### Proven on chain
 
@@ -190,11 +190,17 @@ cd app && npm install && npm run dev    # the web app
 
 ## Credits
 
-Built on the QoreChain open-source kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/qoresign` and `@qorechain/qorex-types`. The cross-VM call pattern follows the QoreChain Build Before Q-Day Workshop 3 example. Also uses:
-- CosmWasm (`cosmwasm-std`, `cw-storage-plus`, `cw-multi-test`)
-- Foundry (`forge-std`)
+Built on the QoreChain open-source kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/qoresign`, `@qorechain/qorex-types` and the [QoreChain Asset Kit](https://github.com/qorechain/qorechain-asset-kit) (`QoreChainHybridHolderGuard`, `IHolderEligibility`). The cross-VM call pattern follows the QoreChain Build Before Q-Day Workshop 3 example, and the `pqcVerify` / `pqcKeyStatus` interface follows Workshop 2.
+
+Also uses:
+- CosmWasm (`cosmwasm-std`, `cw-storage-plus`, `cw-multi-test`), `sha2`
+- Foundry (`forge-std`) and OpenZeppelin Contracts
+- [`tlock-js`](https://github.com/drand/tlock-js) and the [drand](https://drand.love) quicknet beacon run by the League of Entropy, for the time-lock
 - `shamir-secret-sharing` by Privy, audited by Cure53 and Zellic
-- viem, cosmjs, React and Vite
+- viem, cosmjs and `cosmjs-types`, `@noble/hashes`, `@scure/bip39`
+- React, Vite and three.js for the web app
+- Playwright for the browser tests, esbuild for the relay bundle
+- Hosting: GitHub Pages and GitHub Actions (site, keeper), Vercel (the demo relay)
 
 ## Licence
 

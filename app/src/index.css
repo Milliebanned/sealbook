@@ -217,3 +217,4 @@ th { color: var(--grey); font-weight: 500; }
 .viewer.filters { margin: 0 0 22px; }
 .issue + .viewer.filters, p + .viewer.filters { margin-top: 8px; }
 .relay-down { margin: -16px 0 18px; }
+.proofline .explorer-note { flex-basis: 100%; max-width: 760px; color: var(--grey); }
