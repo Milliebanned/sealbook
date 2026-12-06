@@ -1,0 +1,2552 @@
+[
+  {
+    "at": "2026-12-06T15:42:32.919Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-06T12:40:23.779Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-06T10:01:44.406Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-06T06:58:06.681Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-06T04:19:15.235Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-06T01:16:46.994Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T22:40:16.531Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T19:36:15.259Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T16:56:38.576Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T13:53:00.435Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T11:14:19.779Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T08:11:12.148Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T05:31:51.225Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-05T02:28:22.481Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T23:50:11.646Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T20:46:07.932Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T18:06:06.864Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T15:04:11.194Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T12:25:33.937Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T09:21:53.197Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T06:40:10.317Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T03:38:33.673Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T00:59:32.534Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T21:57:08.561Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T19:18:34.657Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T16:15:52.529Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T13:36:52.248Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T10:34:21.590Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T07:55:31.383Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T04:53:00.241Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-03T02:11:31.767Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T23:09:39.402Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T20:30:49.462Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T17:28:52.786Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T14:50:12.655Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T11:48:13.263Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T09:07:38.112Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T06:05:29.110Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T03:25:37.854Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-02T00:23:11.905Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T21:46:16.914Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T18:42:15.585Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T16:05:21.932Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T13:00:08.336Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T10:18:42.239Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T07:17:03.526Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T04:37:16.834Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-01T01:34:27.236Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-11-30T22:54:43.821Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  },
+  {
+    "at": "2026-11-30T19:51:54.470Z",
+    "victim": "qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0",
+    "balanceBefore": "2850000",
+    "balanceAfter": "2850000",
+    "stolen": false,
+    "attempts": [
+      {
+        "attack": "Send QOR with only the classical signature",
+        "stolen": false,
+        "why": "The account has an ML-DSA-87 key on chain, so every transaction must also carry an ML-DSA-87 signature. The attacker has none.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR with a forged ML-DSA-87 signature (attacker's own key)",
+        "stolen": false,
+        "why": "The ML-DSA-87 signature is checked against the key registered on chain; the attacker's own key does not match it.",
+        "answer": "refused: Broadcasting transaction failed with code 21 (codespace: pqc). Log: PQC signature verification failed for qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0: hybrid PQC signature verification failed"
+      },
+      {
+        "attack": "Open an EVM window to unlock the EVM lane",
+        "stolen": false,
+        "why": "Opening an EVM window is itself a Native transaction, so it needs the ML-DSA-87 signature too.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Replace the registered ML-DSA-87 key with the attacker's",
+        "stolen": false,
+        "why": "Changing the post-quantum key of an account that has one needs a signature from the current post-quantum key.",
+        "answer": "refused: Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      },
+      {
+        "attack": "Pull locked bid cash out of the Sealbook escrow",
+        "stolen": false,
+        "why": "Every call to the escrow is a Native transaction from the account, so it needs the ML-DSA-87 signature.",
+        "answer": "refused: Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attack": "Send QOR on the EVM lane with the classical key",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      },
+      {
+        "attack": "Move the victim's bonds (QBond.transfer) on the EVM lane",
+        "stolen": false,
+        "why": "The EVM lane refuses the account: it has no open EVM window, and only the ML-DSA-87 key can open one.",
+        "answer": "refused: failed to broadcast transaction: account qor1luc4d5l80p98000jhjzxqm655rhh9phy7n5cg0 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window"
+      }
+    ]
+  }
+]
